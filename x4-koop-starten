@@ -1,0 +1,111 @@
+#!/bin/bash
+# Startet X4 mit dem Koop-Mod: Mods mit/ohne, Spielstand waehlen.
+#   x4-koop-starten                      interaktiv
+#   x4-koop-starten --wiederherstellen   verschobene Mods zurueckholen (nach einem Absturz)
+# Pfade: X4_DIR (Spielordner) und X4_PROFIL (Ordner mit save/ und content.xml) koennen gesetzt werden.
+set -u
+
+suche_spiel() {
+    for d in "$HOME/.local/share/Steam/steamapps/common/X4 Foundations" \
+             "$HOME/.steam/steam/steamapps/common/X4 Foundations" \
+             /mnt/*/SteamLibrary/steamapps/common/"X4 Foundations" \
+             /run/media/*/*/SteamLibrary/steamapps/common/"X4 Foundations"; do
+        [ -f "$d/X4" ] && { echo "$d"; return; }
+    done
+}
+GAME="${X4_DIR:-$(suche_spiel)}"
+[ -n "$GAME" ] && [ -f "$GAME/X4" ] || { echo "X4 (Linux-Fassung) nicht gefunden. Setze X4_DIR=\"/pfad/zu/X4 Foundations\"." >&2; exit 1; }
+PROFIL="${X4_PROFIL:-$(ls -d "$HOME"/.config/EgoSoft/X4/*/save 2>/dev/null | head -1 | xargs -r dirname)}"
+[ -n "$PROFIL" ] || { echo "X4-Profilordner nicht gefunden (~/.config/EgoSoft/X4/<ID>). Setze X4_PROFIL." >&2; exit 1; }
+SAVES="$PROFIL/save"
+AUS="$GAME/extensions_off"
+LISTE="$AUS/.verschoben"
+CONTENT="$PROFIL/content.xml"
+SICHERUNG="$PROFIL/content.xml.vor-koop-start"
+RUN="${X4MP_RUN:-$HOME/.local/share/x4-koop-lobby/x4mp-release/scripts/x4mp_run.sh}"
+[ -f "$RUN" ] || { echo "Mod nicht installiert ($RUN fehlt). Erst install.sh ausfuehren." >&2; exit 1; }
+
+wiederherstellen() {
+    if [ -f "$LISTE" ]; then
+        while IFS= read -r d; do
+            [ -n "$d" ] || continue
+            if [ -d "$AUS/$d" ] && [ ! -e "$GAME/extensions/$d" ]; then
+                mv "$AUS/$d" "$GAME/extensions/$d"
+            elif [ -d "$AUS/$d" ]; then
+                echo "WARNUNG: $d existiert schon in extensions/, bleibt in extensions_off/" >&2
+            fi
+        done < "$LISTE"
+        rm -f "$LISTE"
+        rmdir "$AUS" 2>/dev/null || true
+        echo ">> Mods zurueckgeholt."
+    fi
+    if [ -f "$SICHERUNG" ]; then
+        cp -a "$SICHERUNG" "$CONTENT" && rm -f "$SICHERUNG"
+        echo ">> Erweiterungsliste (content.xml) zurueckgesetzt."
+    fi
+}
+
+if [ "${1:-}" = "--wiederherstellen" ]; then wiederherstellen; exit 0; fi
+
+if pgrep -af "[.]/X4 " >/dev/null 2>&1; then
+    echo "X4 laeuft schon. Bitte erst beenden." >&2; exit 1
+fi
+if [ -f "$LISTE" ]; then
+    echo ">> Es liegen noch Mods aus einem frueheren Start in extensions_off/ - hole sie zurueck."
+    wiederherstellen
+fi
+
+echo "=== X4 Koop starten ==="
+echo
+echo "Mods:"
+echo "  1) mit Mods (alles, wie du es spielst)"
+echo "  2) ohne Mods (nur DLCs + Koop-Mod) - fuer Koop mit Vanilla-Spielern"
+read -r -p "Wahl [1/2]: " M; M="${M:-1}"
+
+echo
+echo "Spielstand:"
+mapfile -t DATEIEN < <(ls -1t "$SAVES"/*.xml.gz 2>/dev/null)
+i=1
+for f in "${DATEIEN[@]}"; do
+    n="$(basename "$f" .xml.gz)"
+    echo "  $i) $n   ($(date -r "$f" '+%d.%m.%Y %H:%M'), $(du -h "$f" | cut -f1))"
+    i=$((i+1))
+done
+echo "  0) keinen - Hauptmenue, dort Koop -> Beitreten"
+read -r -p "Wahl: " S; S="${S:-0}"
+SAVE=""
+if [ "$S" -ge 1 ] 2>/dev/null && [ "$S" -le "${#DATEIEN[@]}" ]; then
+    SAVE="$(basename "${DATEIEN[$((S-1))]}" .xml.gz)"
+fi
+
+if [ "$M" = "2" ]; then
+    if [ -n "$SAVE" ]; then
+        echo
+        echo "ACHTUNG: '$SAVE' wurde vielleicht MIT Mods gespeichert. Ohne Mods fehlen dann Schiffe/Stationen"
+        echo "und Speichern kann den Spielstand beschaedigen. Fuer Vanilla-Koop eine Vanilla-Welt nehmen."
+        read -r -p "Trotzdem weiter? [j/N]: " J
+        case "$J" in j|J|ja|Ja) ;; *) echo "Abgebrochen."; exit 0;; esac
+    fi
+    mkdir -p "$AUS"
+    cp -a "$CONTENT" "$SICHERUNG"
+    : > "$LISTE"
+    for d in "$GAME"/extensions/*/; do
+        n="$(basename "$d")"
+        case "$n" in
+            ego_dlc_*|x4native|x4mp|x4mp_stream) ;;
+            *) mv "$d" "$AUS/$n" && echo "$n" >> "$LISTE" ;;
+        esac
+    done
+    echo ">> $(wc -l < "$LISTE") Mods vorerst nach extensions_off/ verschoben."
+    trap wiederherstellen EXIT INT TERM
+fi
+
+export X4MP_GAME_DIR="$GAME"
+if [ -n "$SAVE" ]; then
+    export X4MP_AUTO=host X4MP_SAVE="$SAVE"
+    echo ">> Starte als Host mit Spielstand $SAVE"
+else
+    export X4MP_AUTO=menu
+    echo ">> Starte im Hauptmenue (Koop-Eintrag)"
+fi
+bash "$RUN"
