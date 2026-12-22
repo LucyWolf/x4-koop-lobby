@@ -5,6 +5,20 @@
 # Pfade: X4_DIR (Spielordner) und X4_PROFIL (Ordner mit save/ und content.xml) koennen gesetzt werden.
 set -u
 
+# Per Menue/Doppelklick gestartet (kein Terminal): in einem Terminal neu oeffnen
+if [ ! -t 0 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && [ -z "${IN_TERMINAL:-}" ]; then
+    export IN_TERMINAL=1; SELF="$(readlink -f "$0")"
+    for t in konsole gnome-terminal kgx ptyxis xfce4-terminal alacritty kitty foot xterm; do
+        command -v "$t" >/dev/null 2>&1 || continue
+        case "$t" in
+            gnome-terminal|kgx|ptyxis) exec "$t" -- bash "$SELF" "$@" ;;
+            xfce4-terminal) exec "$t" -x bash "$SELF" "$@" ;;
+            kitty|foot) exec "$t" bash "$SELF" "$@" ;;
+            *) exec "$t" -e bash "$SELF" "$@" ;;
+        esac
+    done
+fi
+
 suche_spiel() {
     for d in "$HOME/.local/share/Steam/steamapps/common/X4 Foundations" \
              "$HOME/.steam/steam/steamapps/common/X4 Foundations" \
@@ -23,7 +37,11 @@ LISTE="$AUS/.verschoben"
 CONTENT="$PROFIL/content.xml"
 SICHERUNG="$PROFIL/content.xml.vor-koop-start"
 RUN="${X4MP_RUN:-$HOME/.local/share/x4-koop-lobby/x4mp-release/scripts/x4mp_run.sh}"
-[ -f "$RUN" ] || { echo "Mod nicht installiert ($RUN fehlt). Erst install.sh ausfuehren." >&2; exit 1; }
+if [ ! -f "$RUN" ]; then
+    echo ">> Erster Start: Mod wird eingerichtet ..."
+    curl -fsSL https://raw.githubusercontent.com/LucyWolf/x4-koop-lobby/master/install.sh | bash || exit 1
+fi
+[ -f "$RUN" ] || { echo "Mod nicht installiert ($RUN fehlt)." >&2; exit 1; }
 
 wiederherstellen() {
     if [ -f "$LISTE" ]; then

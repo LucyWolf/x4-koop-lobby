@@ -56,7 +56,7 @@ if [ -n "$PROFIL" ] && [ ! -e "$PROFIL/config.xml" ]; then
 else
     echo "   config.xml existiert schon oder Profil nicht gefunden: Zeile <uisafemode>false</uisafemode> vor </root> eintragen."
 fi
-cat > "${XDG_DATA_HOME:-$HOME/.local/share}/applications/x4-koop.desktop" <<D
+[ -e "${XDG_DATA_HOME:-$HOME/.local/share}/applications/x4-koop.desktop" ] || cat > "${XDG_DATA_HOME:-$HOME/.local/share}/applications/x4-koop.desktop" <<D
 [Desktop Entry]
 Type=Application
 Name=X4 Koop

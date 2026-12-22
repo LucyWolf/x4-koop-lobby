@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=X4 Koop installieren
-Comment=Installiert den X4-Koop-Mod mit Lobby-Code
-Exec=bash -c 'curl -fsSL https://raw.githubusercontent.com/LucyWolf/x4-koop-lobby/master/install.sh | bash; echo; read -r -p "Fertig - Enter zum Schliessen" _'
-Terminal=true
-Icon=applications-games
