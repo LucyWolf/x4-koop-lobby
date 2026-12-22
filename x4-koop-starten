@@ -336,4 +336,24 @@ else
     export X4MP_AUTO=menu X4MP_SAVE=koop_start X4MP_HOST_IP="$(eigene_adresse)"
     echo ">> Starte normal (Hosten im Spiel: Esc > Koop)"
 fi
-bash "$RUN"
+# X4 laeuft im Hintergrund; geht der Spieler ins Titelbild, laedt X4 die Erweiterungen neu und der Mod
+# faengt wegen X4MP_AUTO von vorn an (neues Spiel). Das erkennen wir im Protokoll (ein "init" NACH
+# "game loaded") und beenden X4, bevor das neue Spiel losgeht.
+bash "$RUN" &
+RUNPID=$!
+sleep 15
+LOGF="$(ls -t "$GAME"/logs/x4mp_*.log 2>/dev/null | head -1)"
+while kill -0 "$RUNPID" 2>/dev/null; do
+    sleep 3
+    [ -n "$LOGF" ] || continue
+    N="$(awk '/x4mp: game loaded/{g=1} g && /x4mp: init/{c++} END{print c+0}' "$LOGF" 2>/dev/null)"
+    if [ "${N:-0}" -ge 1 ]; then
+        echo ">> Titelbild erkannt - beende X4, damit der Mod kein neues Spiel beginnt."
+        pkill -TERM -f '^\./X4 -nologo' || true
+        MSG="Titelbild erkannt: X4 wurde beendet, damit kein neues Spiel startet. Zum Weiterspielen X4 Koop neu starten."
+        if command -v kdialog >/dev/null 2>&1; then kdialog --title "X4 Koop" --passivepopup "$MSG" 30 &
+        elif command -v notify-send >/dev/null 2>&1; then notify-send "X4 Koop" "$MSG"; fi
+        break
+    fi
+done
+wait "$RUNPID" 2>/dev/null || true
