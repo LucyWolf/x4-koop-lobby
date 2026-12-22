@@ -85,6 +85,10 @@ japanese.Installing=協力プレイ MOD をインストールしています ...
 
 [Files]
 Source: "..\ui\x4mp_menu.lua"; DestDir: "{app}\ui"; Flags: ignoreversion
+Source: "..\x4koop\content.xml"; DestDir: "{app}\x4koop"; Flags: ignoreversion
+Source: "..\x4koop\x4native.windows.json"; DestDir: "{app}\x4koop"; Flags: ignoreversion
+Source: "..\x4koop\x4koop.cfg"; DestDir: "{app}\x4koop"; Flags: ignoreversion
+Source: "..\x4koop\native\x4koop.dll"; DestDir: "{app}\x4koop\native"; Flags: ignoreversion
 Source: "..\install-windows.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\uninstall-windows.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\x4-koop-starten.ps1"; DestDir: "{app}"; Flags: ignoreversion

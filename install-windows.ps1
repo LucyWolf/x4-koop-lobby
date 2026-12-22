@@ -34,6 +34,14 @@ $menu = Join-Path $PSScriptRoot "ui\x4mp_menu.lua"
 if (-not (Test-Path $menu)) { $menu = Join-Path $PSScriptRoot "ui\x4mp_menu.lua" ; throw "ui\x4mp_menu.lua fehlt / missing" }
 Copy-Item $menu "$GameDir\extensions\x4mp\ui\x4mp_menu.lua" -Force
 Write-Host ">> Koop-Menue eingebaut"
+# x4koop: setzt die Mod-Einstellungen im Spiel selbst (kein Starter, keine Steam-Startoption)
+$kx = Join-Path $PSScriptRoot "x4koop"
+New-Item -ItemType Directory "$GameDir\extensions\x4koop\native" -Force | Out-Null
+Copy-Item "$kx\content.xml" "$GameDir\extensions\x4koop\content.xml" -Force
+Copy-Item "$kx\x4native.windows.json" "$GameDir\extensions\x4koop\x4native.json" -Force
+Copy-Item "$kx\native\x4koop.dll" "$GameDir\extensions\x4koop\native\x4koop.dll" -Force
+if (-not (Test-Path "$GameDir\extensions\x4koop\x4koop.cfg")) { Copy-Item "$kx\x4koop.cfg" "$GameDir\extensions\x4koop\x4koop.cfg" -Force }
+Write-Host ">> x4koop eingebaut"
 Set-Content -Path (Join-Path $PSScriptRoot "gamedir.txt") -Value $GameDir -Encoding UTF8
 
 # Geschuetzter UI-Modus: ohne <uisafemode>false</uisafemode> laedt X4 den Mod nicht.

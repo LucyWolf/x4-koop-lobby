@@ -24,7 +24,7 @@
 local api = _G.__X4NATIVE_API
 
 -- Werte vom Startskript: ui/x4mp_env.lua setzt _G.__X4MP_ENV (os.getenv und ffi.getenv sind in X4s Lua gesperrt).
-local __ENV = { AUTO = "", SAVE = "", HOST_IP = "", SERVER_IP = "" } -- ENVLINE (vom Startskript ersetzt)
+local __ENV = { AUTO = "", SAVE = "koop_start", HOST_IP = "", SERVER_IP = "" } -- ENVLINE (vom Startskript ersetzt)
 local function env(name)
     local t = __ENV
     local key = tostring(name):gsub("^X4MP_", "")
@@ -118,14 +118,16 @@ local TR = {
     code_label = "Your code:",
     code_note = "The code is valid until you restart X4. Give it to your co-op partner.",
     join_h = "Join",
-    code_desc = "Lobby code",
+    code_desc = "Address or code",
     join_btn = "Join",
-    err_code = "Invalid code. Format: XXXX-XXXX-XXXX",
+    err_code = "Invalid address or code. Example: 192.168.178.46",
     err_mods = "The mods do not match. Compare the host's mod list with yours (below) and load the same extensions.",
     connecting = "Connecting to %s ...",
     host_newgame = "Hosting and joining work only through the X4 Koop launcher (pick your save there), not from this menu. This page shows the code and the mod list.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Active mods in this game (%d, fingerprint %s)",
   },
   [49] = {
@@ -139,14 +141,16 @@ local TR = {
     code_label = "Dein Code:",
     code_note = "Der Code gilt, bis du X4 neu startest. Gib ihn deinem Mitspieler.",
     join_h = "Beitreten",
-    code_desc = "Lobby-Code",
+    code_desc = "Adresse oder Code",
     join_btn = "Beitreten",
-    err_code = "Ungültiger Code. Format: XXXX-XXXX-XXXX",
+    err_code = "Ungültige Adresse oder Code. Beispiel: 192.168.178.46",
     err_mods = "Die Mods sind nicht gleich. Vergleiche die Mod-Liste des Hosts mit deiner (unten) und lade dieselben Erweiterungen.",
     connecting = "Verbinde mit %s ...",
     host_newgame = "Hosten und Beitreten gehen nur über den Starter X4 Koop (dort den Spielstand wählen), nicht aus diesem Menü. Hier siehst du Code und Mod-Liste.",
     restart_msg = "Deine Welt wird gespeichert. Nach etwa 10 Sekunden lädt X4 sie als Host neu (Ladebildschirm) - dein Code steht unten.",
-    join_hint = "Zum Beitreten: Den Spielstand des Hosts vorher als koop_start.xml.gz in deinen Speicherordner legen. Hosten geht nur im laufenden Spiel.",
+    join_hint = "Adresse des Hosts (z. B. 192.168.178.46) oder Code eintragen. Vorher den Spielstand des Hosts als koop_start.xml.gz in deinen Speicherordner legen. Der Host ist beim Start von X4 automatisch online.",
+    addr_label = "Meine Adresse für den Code (VPN- oder Heimnetz-Adresse dieses PCs, z. B. 192.168.178.20):",
+    addr_missing = "Bitte zuerst deine Adresse eintragen (vier Zahlen mit Punkten).",
     mods_h = "Aktive Mods dieses Spiels (%d, Fingerabdruck %s)",
   },
   [33] = {
@@ -167,7 +171,9 @@ local TR = {
     connecting = "Connexion à %s ...",
     host_newgame = "Depuis ce menu, le mod ne peut héberger qu'une NOUVELLE partie. Pour héberger votre sauvegarde : quittez X4 et utilisez le lanceur coop.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Mods actifs dans cette partie (%d, empreinte %s)",
   },
   [34] = {
@@ -188,7 +194,9 @@ local TR = {
     connecting = "Conectando con %s ...",
     host_newgame = "Desde este menú el mod solo puede alojar una partida NUEVA. Para alojar tu partida guardada: cierra X4 y usa el lanzador cooperativo.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Mods activos en esta partida (%d, huella %s)",
   },
   [39] = {
@@ -209,7 +217,9 @@ local TR = {
     connecting = "Connessione a %s ...",
     host_newgame = "Da questo menu la mod può ospitare solo una NUOVA partita. Per ospitare il tuo salvataggio: chiudi X4 e usa il launcher co-op.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Mod attive in questa partita (%d, impronta %s)",
   },
   [55] = {
@@ -230,7 +240,9 @@ local TR = {
     connecting = "Conectando a %s ...",
     host_newgame = "Neste menu o mod só pode hospedar um jogo NOVO. Para hospedar seu jogo salvo: feche o X4 e use o iniciador cooperativo.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Mods ativos neste jogo (%d, impressão digital %s)",
   },
   [48] = {
@@ -251,7 +263,9 @@ local TR = {
     connecting = "Łączenie z %s ...",
     host_newgame = "Z tego menu mod może hostować tylko NOWĄ grę. Aby hostować swój zapis: zamknij X4 i użyj programu startowego koop.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Aktywne mody w tej grze (%d, odcisk %s)",
   },
   [7] = {
@@ -272,7 +286,9 @@ local TR = {
     connecting = "Подключение к %s ...",
     host_newgame = "Из этого меню мод может создать только НОВУЮ игру. Чтобы запустить своё сохранение: закройте X4 и используйте кооп-лаунчер.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Активные моды в этой игре (%d, отпечаток %s)",
   },
   [90] = {
@@ -293,7 +309,9 @@ local TR = {
     connecting = "%s adresine bağlanılıyor ...",
     host_newgame = "Bu menüden mod yalnızca YENİ bir oyun barındırabilir. Kaydınızı barındırmak için: X4'ü kapatın ve koop başlatıcısını kullanın.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "Bu oyundaki etkin modlar (%d, parmak izi %s)",
   },
   [81] = {
@@ -314,7 +332,9 @@ local TR = {
     connecting = "%s に接続しています ...",
     host_newgame = "このメニューからは新規ゲームしかホストできません。セーブをホストするには、X4 を終了して協力プレイ用ランチャーを使ってください。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "このゲームで有効な MOD（%d 件、フィンガープリント %s）",
   },
   [82] = {
@@ -335,7 +355,9 @@ local TR = {
     connecting = "%s에 연결하는 중 ...",
     host_newgame = "이 메뉴에서는 새 게임만 호스트할 수 있습니다. 저장 파일을 호스트하려면 X4를 종료하고 협동 실행기를 사용하세요.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "이 게임의 활성 모드 (%d개, 지문 %s)",
   },
   [86] = {
@@ -356,7 +378,9 @@ local TR = {
     connecting = "正在连接 %s ...",
     host_newgame = "通过此菜单，模组只能主持新游戏。要主持你的存档：请退出 X4 并使用合作启动器。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "本游戏中已启用的模组（%d 个，指纹 %s）",
   },
   [88] = {
@@ -377,7 +401,9 @@ local TR = {
     connecting = "正在連線到 %s ...",
     host_newgame = "透過此選單，模組只能主持新遊戲。要主持你的存檔：請結束 X4 並使用合作啟動器。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
-    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
+    join_hint = "Enter the host's address (e.g. 192.168.178.46) or code. First put the host's save as koop_start.xml.gz into your save folder. The host goes online automatically when starting X4.",
+    addr_label = "My address for the code (the VPN or home-network address of this PC, e.g. 192.168.178.20):",
+    addr_missing = "Please enter your address first (four numbers separated by dots).",
     mods_h = "本遊戲中已啟用的模組（%d 個，指紋 %s）",
   },
 }
@@ -469,7 +495,8 @@ local function decode_code(text)
 end
 
 local function host_ip_bytes()
-    local ip = env("X4MP_HOST_IP")
+    local ip = K.addr
+    if not ip or ip == "" then ip = env("X4MP_HOST_IP") end
     if not ip then return nil end
     local a, b, c, d = tostring(ip):match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
     if not a then return nil end
@@ -510,6 +537,10 @@ local function on_host()
         K.hostMsg = T("host_newgame")
         return show_koop()
     end
+    if not host_ip_bytes() then
+        K.hostMsg = T("addr_missing")
+        return show_koop()
+    end
     K.hostMsg = T("restart_msg")
     K.code = make_code() or false
     pcall(function() SaveGame("koop_start", "Koop-Start") end)
@@ -522,8 +553,16 @@ local function on_host()
     show_koop()
 end
 
+local function plain_ip(text)
+    local a, b2, c, d = tostring(text or ""):match("^%s*(%d+)%.(%d+)%.(%d+)%.(%d+)%s*$")
+    if not a then return nil end
+    local t = { tonumber(a), tonumber(b2), tonumber(c), tonumber(d) }
+    for _, v in ipairs(t) do if v > 255 then return nil end end
+    return { t[1], t[2], t[3], t[4], 0, 0, 0 }
+end
+
 local function on_join()
-    local bytes = decode_code(K.joinText)
+    local bytes = plain_ip(K.joinText) or decode_code(K.joinText)
     if not bytes then
         K.joinMsg, K.joinOk = T("err_code"), false
         return show_koop()
@@ -603,6 +642,13 @@ local function show_koop_inner()
         if env("X4MP_AUTO") == "host" then
             text_row(T("already", tostring(env("X4MP_SAVE") or "?")))
         elseif env("X4MP_SAVE") == "koop_start" then
+            if not env("X4MP_HOST_IP") then
+                text_row(T("addr_label"))
+                local ar = ftable:addRow(true, {})
+                ar[2]:setColSpan(4):createEditBox({ height = config.standardTextHeight, description = T("addr_label") }):setText(K.addr or "", { x = Helper.standardTextOffsetx })
+                ar[2].handlers.onTextChanged = function(_, text) K.addr = text end
+                ar[2].handlers.onEditBoxDeactivated = function(_, text) K.addr = text end
+            end
             button_row(T("host_btn"), on_host)
         else
             text_row(T("host_newgame"))
@@ -689,8 +735,9 @@ local function install()
             break
         end
     end
-    -- Nur im laufenden Spiel (Esc-Menue), nicht im Titelbild: dort kann man nichts hosten/beitreten.
-    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop" })
+    -- Nur im Titelbild (Beitreten). Gehostet wird automatisch beim Spielstart (Erweiterung x4koop).
+    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop",
+        display = function() return menu.isStartmenu and true or false end })
 
     -- Wrap submenuHandler to intercept our custom submenu.
     local orig_handler = menu.submenuHandler
@@ -708,6 +755,21 @@ local function install()
 
     -- Jedes Oeffnen der Optionen prueft, ob der Eintrag noch da ist
     -- (nach "Zurueck zum Hauptmenue" wird die Oberflaeche neu aufgebaut).
+    -- "Zurueck zum Hauptmenue" ruft QuitModule(). Nach NewMultiplayerGame baut X4
+    -- darauf die Multiplayer-Welt neu auf (= neues Spiel statt Titelbild).
+    -- Das Titelbild selbst ist NewGame("startmenu") - genau das aufrufen.
+    if type(menu.callbackExit) == "function" and not menu.__koop_exit then
+        menu.__koop_exit = true
+        local orig_exit = menu.callbackExit
+        menu.callbackExit = function(quit, ...)
+            if quit then return orig_exit(quit, ...) end
+            if api and api.log then api.log(1, "X4MP menu: Hauptmenue -> NewGame(startmenu)") end
+            local ok = pcall(function() NewGame("startmenu") end)
+            if not ok then return orig_exit(quit, ...) end
+            menu.closeMenu("close")
+        end
+    end
+
     if type(menu.displayOptions) == "function" and not menu.__koop_disp then
         menu.__koop_disp = true
         local orig_disp = menu.displayOptions

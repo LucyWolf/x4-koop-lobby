@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<content version="100" id="x4koop" name="X4 Koop" description="Startet X4MP ohne Starter: hostet beim Spielstart den neuesten Spielstand oder bereitet das Beitreten vor." author="LucyWolf" date="2026-12-22" save="0" enabled="1">
+  <dependency id="x4native" optional="false" />
+  <text language="44" description="Starts X4MP without a launcher: hosts the newest save at game start or prepares joining." name="X4 Koop"/>
+</content>

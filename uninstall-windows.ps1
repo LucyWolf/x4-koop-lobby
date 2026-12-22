@@ -4,7 +4,7 @@ $ErrorActionPreference = "Continue"
 $gd = Join-Path $PSScriptRoot "gamedir.txt"
 if (Test-Path $gd) {
     $GameDir = (Get-Content $gd -Raw).Trim()
-    foreach ($e in @("x4mp", "x4mp_stream", "x4native")) {
+    foreach ($e in @("x4koop", "x4mp", "x4mp_stream", "x4native")) {
         Remove-Item "$GameDir\extensions\$e" -Recurse -Force -ErrorAction SilentlyContinue
     }
     Remove-Item "$GameDir\x4mp.bat" -Force -ErrorAction SilentlyContinue

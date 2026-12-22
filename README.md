@@ -8,30 +8,35 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 
 ## Was dazukommt
 
-- Der Starter **„X4 Koop"** (Linux: Startmenü-Eintrag, Windows: Verknüpfung) startet X4 **ganz normal**, ohne Fragen.
-  Alles Weitere passiert im Spiel unter Optionen → **Koop**:
-  - **Im Titelbild: Beitreten** mit Code (der Spielstand des Hosts muss als `koop_start.xml.gz` im Speicherordner liegen).
-  - **Im Spiel: Koop-Spiel hosten.** Das Menü speichert die Welt als `koop_start`, der Mod lädt sie und hostet; der Code steht im Menü.
-  - Dazu Serverstatus und Mod-Liste als Information.
-- **„X4 Koop (Auswahl)"**: Fenster mit Spielstandliste. **Hosten** lädt gleich einen gewählten Spielstand, **Beitreten** mit Code und gleichem
-  Spielstand. Ohne Mods: Die Mods werden für die Sitzung beiseitegelegt und danach samt `content.xml` zurückgeholt.
-- Steam: Als Startoption `~/.local/bin/x4-koop-starten %command%` eintragen, dann startet „Spielen" in Steam den Starter.
+- **X4 ganz normal starten** (Steam „Spielen“), ohne Starter und ohne Steam-Startoption. Die kleine Erweiterung
+  **`x4koop`** lädt vor dem Mod und stellt ihn im Spiel selbst ein (`extensions/x4koop/x4koop.cfg`):
+  - **`host=1`**: Beim Spielstart wird der **neueste Spielstand** (auch Autosave) als `koop_start` kopiert und gleich
+    **als Host geladen**. Es gibt nichts zu klicken, der Server wartet auf Port 7778.
+  - **`host=0`** (Standard): nur Beitreten.
+- **Beitreten im Titelbild**: Optionen → **Koop**, die Adresse des Hosts eintragen (zum Beispiel `192.168.178.46`,
+  ein Code geht auch) → **Beitreten**. Der Spielstand des Hosts muss vorher als `koop_start.xml.gz` im eigenen
+  Speicherordner liegen.
+- **„Zurück zum Hauptmenü“** führt auch nach dem Hosten ins Titelbild. Ohne die Anpassung baut X4 dort die
+  Multiplayer-Welt neu auf, und man landet in einem neuen Spiel.
+- Weiterhin dabei, aber nicht mehr nötig: der Starter **„X4 Koop“** und **„X4 Koop (Auswahl)“** (Fenster mit
+  Spielstandliste, „ohne Mods“). Was der Starter setzt, lässt `x4koop` unangetastet.
 - Anpassungen am Startskript des Mods: AMD-Grafiktreiber nicht mehr fest vorgegeben, Ton und Eingabe nicht mehr abgeschaltet,
-  richtige Steam-ID, Startart „Hauptmenü".
+  richtige Steam-ID, Startart „Hauptmenü“.
 
 ## Wichtig zu wissen
 
 - Der Mod verbindet **direkt per TCP (Port 7778)**. Spieler außerhalb deines Netzes brauchen ein **VPN** (zum Beispiel Tailscale),
   der Code enthält die Adresse des Hosts. Eine Portfreigabe im Router geht auch, der Server hat aber **kein Passwort**.
-- Der Mod hostet nur über „Spielstand laden und hosten". Aus einer laufenden Welt heraus kann er nicht hosten,
-  deshalb startest du als Host über den Starter „X4 Koop".
+- Der Mod hostet nur über „Spielstand laden und hosten“. Aus einer laufenden Welt heraus kann er nicht hosten,
+  deshalb hostet `x4koop` gleich beim Spielstart.
+- Linux-Firewall (ufw): `sudo ufw allow from 192.168.178.0/24 to any port 7778 proto tcp` (eigenes Netz anpassen).
 - Alle Spieler brauchen **dieselben Erweiterungen** und **denselben Spielstand**. Die Spielstand-Übertragung macht der Mod
   per `scp` oder du kopierst die Datei von Hand.
 - **Geschützter UI-Modus muss aus sein**, sonst darf der Mod seine Dateien nicht laden. X4 speichert den Schalter nicht;
   die Installationsskripte tragen ihn in die `config.xml` ein (`<uisafemode>false</uisafemode>`), dort bleibt er.
   Das heißt: Erweiterungen dürfen auf deinen Rechner zugreifen. Nur Mods installieren, denen du traust.
-- Stand: Hosten, Code und Statusanzeige sind unter Linux getestet. **Beitreten per Code** und die **Windows-Fassung** wurden noch nicht
-  vollständig gegengetestet.
+- Stand: Unter Linux sind normaler Start mit Auto-Hosten und „Zurück zum Hauptmenü“ im echten Spiel getestet. Die
+  Windows-Fassung von `x4koop` ist nur unter Wine geprüft. **Beitreten** von einem zweiten Rechner ist noch nicht gegengetestet.
 
 ## Installation
 
@@ -45,22 +50,22 @@ Oder: aus dem Release den **Doppelklick-Installer** (`x4-koop-installer.desktop`
 
 Danach gibt es im Startmenü den Eintrag **X4 Koop** (oder `x4-koop-starten`). Anderer Spielordner: `X4_DIR="/pfad/zu/X4 Foundations"` vor `bash` setzen.
 
-Voraussetzung: `git`, `python3`, Steam läuft. Danach in X4 unter Einstellungen → Erweiterungen `x4native`, `x4mp`, `x4mp_stream` einschalten.
+Voraussetzung: `git`, `python3`, Steam läuft. Danach in X4 unter Einstellungen → Erweiterungen `x4native`, `x4koop`, `x4mp`, `x4mp_stream` einschalten.
+Wer hosten will, setzt in `extensions/x4koop/x4koop.cfg` die Zeile `host=1`.
 
 ### Windows (Doppelklick)
 
 1. Unter [Releases](https://github.com/LucyWolf/x4-koop-lobby/releases) die Datei **`X4-Koop-Setup.exe`** laden und starten.
    Windows meldet „Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**.
 2. Den X4-Ordner bestätigen (wird meist selbst gefunden) und die Frage zum geschützten UI-Modus beantworten.
-3. In X4 unter Einstellungen → Erweiterungen `x4native`, `x4mp`, `x4mp_stream` einschalten und im Hauptmenü **Koop** wählen.
+3. In X4 unter Einstellungen → Erweiterungen `x4native`, `x4koop`, `x4mp`, `x4mp_stream` einschalten.
 
 Das Setup ist in 10 Sprachen. Entfernen: Windows-Einstellungen → Apps → „X4 Koop-Lobby".
 Das Setup und die Deinstallation laufen bei jeder Änderung automatisch in einer Windows-Testumgebung von GitHub (mit vorgetäuschtem X4-Ordner).
 **Mit einem echten X4 unter Windows ist es noch nicht ausprobiert.**
 
-Zum **Beitreten** startest du X4 über das mitgelieferte `x4mp.bat` im Spielordner (Startart „IN-GAME MENU", denselben Spielstandnamen wie der Host)
-und gibst dann unter **Koop** den Code ein. Der Spielstand des Hosts muss bei dir liegen
-(`Documents\Egosoft\X4\<ID>\save`).
+Zum **Beitreten** X4 ganz normal über Steam starten, den Spielstand des Hosts als `koop_start.xml.gz` nach
+`Documents\Egosoft\X4\<ID>\save` legen und im Titelbild unter Optionen → **Koop** die Adresse des Hosts eintragen.
 
 Ohne Setup, per Hand: `.\install-windows.ps1 -GameDir "C:\...\X4 Foundations"` im entpackten Repo.
 
@@ -73,6 +78,10 @@ Deutsch und Englisch sind von Hand geschrieben, **alle anderen sind maschinell �
 
 ## Technik in Kürze
 
+- X4MP liest seine Einstellungen nur per `getenv()` in seinem `x4native_init`. `x4koop` (Quelltext in `x4koop/native/x4koop.c`,
+  gebaut mit `tools/build_x4koop.sh`) hat bei x4native die kleinere Priorität (10 statt 50) und setzt die Werte vorher im
+  laufenden Prozess. Unter Windows geschieht das in der UCRT, aus der `x4mp.dll` liest. Initialisierungen mehr als 2 Minuten
+  nach dem Start (Hauptmenü) schalten das Auto-Hosten ab.
 - X4s Lua darf keine Umgebungsvariablen lesen (`os` und `ffi.getenv` sind gesperrt). Das Startskript schreibt deshalb
   Startart, Spielstand und Adresse als Zeile `local __ENV = { … } -- ENVLINE` direkt in `x4mp_menu.lua`.
 - Der Code besteht aus der IPv4-Adresse (4 Byte), einem Zufallswert und einem 16-Bit-Fingerabdruck der aktiven

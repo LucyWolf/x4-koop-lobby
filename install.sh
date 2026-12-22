@@ -36,6 +36,12 @@ echo ">> X4MP-Mod geholt (unveraendert von $MOD_REPO)"
 X4MP_GAME_DIR="$GAME" bash "$DATA/x4mp-release/install.sh"
 cp "$HIER/ui/x4mp_menu.lua" "$GAME/extensions/x4mp/ui/x4mp_menu.lua"
 echo ">> Koop-Menue eingebaut"
+# x4koop: setzt die Mod-Einstellungen im Spiel selbst (kein Starter, keine Steam-Startoption)
+mkdir -p "$GAME/extensions/x4koop/native"
+cp "$HIER/x4koop/content.xml" "$HIER/x4koop/x4native.json" "$GAME/extensions/x4koop/"
+cp "$HIER/x4koop/native/x4koop.so" "$GAME/extensions/x4koop/native/"
+[ -f "$GAME/extensions/x4koop/x4koop.cfg" ] || cp "$HIER/x4koop/x4koop.cfg" "$GAME/extensions/x4koop/x4koop.cfg"
+echo ">> x4koop eingebaut ($(grep '^host=' "$GAME/extensions/x4koop/x4koop.cfg"); host=1 = beim Spielstart automatisch hosten)"
 python3 "$HIER/tools/patch_run.py" "$DATA/x4mp-release/scripts/x4mp_run.sh"
 
 mkdir -p "$HOME/.local/bin" "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
