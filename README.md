@@ -13,7 +13,7 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
     (`XXXX-XXXX-XXXX`), legt ihn in die Zwischenablage und startet X4 als Host.
   - **Beitreten:** Code eingeben, denselben Spielstand wählen. Der Starter startet X4 als Mitspieler und verbindet mit der Adresse aus dem Code.
   - „Ohne Mods" verschiebt deine Workshop-Mods für diese Sitzung nach `extensions_off/` und stellt sie danach (samt `content.xml`) wieder her.
-- Im Spiel selbst steht nichts von Koop: Der Mod liest den Spielstand nur beim Start, ein Menü im Spiel kann ihn nicht mehr wählen.
+- Im Spiel (Esc → Koop) stehen nur Code, Serverstatus und Mod-Liste. Hosten und Beitreten gehen nur über den Starter: Der Mod liest den Spielstand nur beim Start, ein Menü im Spiel würde ein neues Spiel beginnen.
 - Der Code enthält nur die Adresse des Hosts; die Mods werden **nicht** geprüft. Stimmen sie nicht überein, fällt es erst beim Spielen auf.
 - Anpassungen am Startskript des Mods: AMD-Grafiktreiber nicht mehr fest vorgegeben, Ton und Eingabe nicht mehr abgeschaltet,
   richtige Steam-ID, Startart „Hauptmenü".
