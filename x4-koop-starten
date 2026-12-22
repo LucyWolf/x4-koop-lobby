@@ -203,11 +203,8 @@ P
 
 QUICK=""
 if [ "${1:-}" != "--auswahl" ]; then
-    # Standard: ohne Fragen den neuesten Spielstand laden und gleich als Host online gehen
-    QUICK=1; ROLLE=host; M=1
-    SAVE="$(basename "${DATEIEN[0]}" .xml.gz)"
-    HOST_IP="$(eigene_adresse)"
-    [[ "$HOST_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { zeige "Keine Adresse gefunden. Bitte 'X4 Koop (Auswahl)' benutzen."; exit 1; }
+    # Standard: ganz normal starten (Titelbild, alles wie sonst). Hosten im Spiel: Esc > Koop > Koop-Spiel hosten.
+    QUICK=1; ROLLE=play; M=1
 fi
 if [ -z "$QUICK" ]; then
 
@@ -336,24 +333,16 @@ else
     export X4MP_AUTO=menu X4MP_SAVE=koop_start X4MP_HOST_IP="$(eigene_adresse)"
     echo ">> Starte normal (Hosten im Spiel: Esc > Koop)"
 fi
-# X4 laeuft im Hintergrund; geht der Spieler ins Titelbild, laedt X4 die Erweiterungen neu und der Mod
-# faengt wegen X4MP_AUTO von vorn an (neues Spiel). Das erkennen wir im Protokoll (ein "init" NACH
-# "game loaded") und beenden X4, bevor das neue Spiel losgeht.
-bash "$RUN" &
-RUNPID=$!
-sleep 15
-LOGF="$(ls -t "$GAME"/logs/x4mp_*.log 2>/dev/null | head -1)"
-while kill -0 "$RUNPID" 2>/dev/null; do
-    sleep 3
-    [ -n "$LOGF" ] || continue
-    N="$(awk '/x4mp: game loaded/{g=1} g && /x4mp: init/{c++} END{print c+0}' "$LOGF" 2>/dev/null)"
-    if [ "${N:-0}" -ge 1 ]; then
-        echo ">> Titelbild erkannt - beende X4, damit der Mod kein neues Spiel beginnt."
-        pkill -TERM -f '^\./X4 -nologo' || true
-        MSG="Titelbild erkannt: X4 wurde beendet, damit kein neues Spiel startet. Zum Weiterspielen X4 Koop neu starten."
-        if command -v kdialog >/dev/null 2>&1; then kdialog --title "X4 Koop" --passivepopup "$MSG" 30 &
-        elif command -v notify-send >/dev/null 2>&1; then notify-send "X4 Koop" "$MSG"; fi
-        break
-    fi
-done
-wait "$RUNPID" 2>/dev/null || true
+if [ "$ROLLE" = join ]; then
+    export X4MP_SAVE="$SAVE" X4MP_AUTO=client X4MP_SERVER_IP="$SERVER_IP" X4MP_NO_SYNC=1
+    echo ">> Starte als Mitspieler: $SERVER_IP, Spielstand $SAVE"
+elif [ "$ROLLE" = host ]; then
+    export X4MP_SAVE="$SAVE" X4MP_AUTO=host X4MP_HOST_IP="$HOST_IP"
+    echo ">> Starte als Host mit Spielstand $SAVE (Adresse $HOST_IP)"
+else
+    # Normal starten. Der Mod hat "koop_start" als Spielstand vorgemerkt: Esc > Koop > Koop-Spiel hosten
+    # speichert die Welt unter diesem Namen, der Mod laedt sie und hostet.
+    export X4MP_AUTO=menu X4MP_SAVE=koop_start X4MP_HOST_IP="$(eigene_adresse)"
+    echo ">> Starte normal (Hosten im Spiel: Esc > Koop)"
+fi
+bash "$RUN"
