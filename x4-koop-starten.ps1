@@ -17,16 +17,16 @@ if (-not $Profil) {
     if ($cands) { $Profil = ($cands | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName }
 }
 
-$Ext      = Join-Path $GameDir "extensions"
-$Aus      = Join-Path $GameDir "extensions_off"
-$Liste    = Join-Path $Aus ".verschoben"
-$Content  = Join-Path $Profil "content.xml"
-$Sich     = Join-Path $Profil "content.xml.vor-koop-start"
-$Menu     = Join-Path $Ext "x4mp\ui\x4mp_menu.lua"
+$Ext      = "$GameDir\extensions"
+$Aus      = "$GameDir\extensions_off"
+$Liste    = "$Aus\.verschoben"
+$Content  = "$Profil\content.xml"
+$Sich     = "$Profil\content.xml.vor-koop-start"
+$Menu     = "$Ext\x4mp\ui\x4mp_menu.lua"
 $Behalten = '^(x4native|x4mp|x4mp_stream|ego_dlc_.*)$'
 
 function Get-Saves {
-    Get-ChildItem (Join-Path $Profil "save") -Filter "*.xml.gz" -ErrorAction SilentlyContinue |
+    Get-ChildItem "$Profil\save" -Filter "*.xml.gz" -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending
 }
 
