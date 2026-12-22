@@ -45,16 +45,29 @@ x4-koop-starten
 
 Voraussetzung: `git`, `python3`, Steam läuft. Danach in X4 unter Einstellungen → Erweiterungen `x4native`, `x4mp`, `x4mp_stream` einschalten.
 
-### Windows
+### Windows (Doppelklick)
 
-PowerShell im entpackten Ordner:
+1. Unter [Releases](https://github.com/LucyWolf/x4-koop-lobby/releases) die Datei **`X4-Koop-Setup.exe`** laden und starten.
+   Windows meldet „Der Computer wurde durch Windows geschützt", weil die Datei nicht signiert ist: **Weitere Informationen → Trotzdem ausführen**.
+2. Den X4-Ordner bestätigen (wird meist selbst gefunden) und die Frage zum geschützten UI-Modus beantworten.
+3. In X4 unter Einstellungen → Erweiterungen `x4native`, `x4mp`, `x4mp_stream` einschalten und im Hauptmenü **Koop** wählen.
 
-```powershell
-.\install-windows.ps1 -GameDir "C:\...\X4 Foundations"
-```
+Das Setup ist in 10 Sprachen. Entfernen: Windows-Einstellungen → Apps → „X4 Koop-Lobby".
+Das Setup und die Deinstallation laufen bei jeder Änderung automatisch in einer Windows-Testumgebung von GitHub (mit vorgetäuschtem X4-Ordner).
+**Mit einem echten X4 unter Windows ist es noch nicht ausprobiert.**
 
-Das Skript ist **ungetestet**. Danach X4 starten, Erweiterungen einschalten, im Hauptmenü **Koop** wählen.
-Zum Beitreten braucht dein Gerät den Spielstand des Hosts (gleicher Dateiname).
+Zum **Beitreten** startest du X4 über das mitgelieferte `x4mp.bat` im Spielordner (Startart „IN-GAME MENU", denselben Spielstandnamen wie der Host)
+und gibst dann unter **Koop** den Code ein. Der Spielstand des Hosts muss bei dir liegen
+(`Documents\Egosoft\X4\<ID>\save`).
+
+Ohne Setup, per Hand: `.\install-windows.ps1 -GameDir "C:\...\X4 Foundations"` im entpackten Repo.
+
+## Sprachen
+
+Das Menü im Spiel folgt der Spielsprache: Deutsch, Englisch, Französisch, Spanisch, Italienisch, Brasilianisches Portugiesisch,
+Polnisch, Russisch, Türkisch, Japanisch, Koreanisch, Chinesisch (vereinfacht und traditionell), sonst Englisch.
+Deutsch und Englisch sind von Hand geschrieben, **alle anderen sind maschinell übersetzt**. Korrekturen sind willkommen
+(`tools/sprachen.py`, danach `python3 tools/sprachen.py ui/x4mp_menu.lua`).
 
 ## Technik in Kürze
 
