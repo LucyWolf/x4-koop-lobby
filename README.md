@@ -8,13 +8,13 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 
 ## Was dazukommt
 
-- Im Hauptmenü und im Optionsmenü (Esc) ein Eintrag **Koop**.
-  - **Hosten:** zeigt, ob das Spiel schon hostet, den **Code** (`XXXX-XXXX-XXXX`) und die Mod-Liste.
-  - **Beitreten:** Code eingeben, der Mod verbindet sich mit der Adresse darin.
-  - **Mod-Prüfung:** Der Code enthält einen Fingerabdruck der aktiven Erweiterungen (DLCs, Mods).
-    Stimmt er beim Beitreten nicht, bricht das Menü ab und zeigt die eigene Liste zum Vergleichen.
-- **`x4-koop-starten`** (Linux): fragt *mit Mods / ohne Mods* und den Spielstand und startet X4
-  als Host. „Ohne Mods" verschiebt deine Workshop-Mods für diese Sitzung nach `extensions_off/` und stellt sie danach wieder her.
+- Den Starter **„X4 Koop"** (Linux und Windows, ein Fenster):
+  - **Hosten:** Spielstand aus der Liste wählen, mit oder ohne Mods, Adresse bestätigen. Der Starter zeigt den **Code**
+    (`XXXX-XXXX-XXXX`), legt ihn in die Zwischenablage und startet X4 als Host.
+  - **Beitreten:** Code eingeben, denselben Spielstand wählen. Der Starter startet X4 als Mitspieler und verbindet mit der Adresse aus dem Code.
+  - „Ohne Mods" verschiebt deine Workshop-Mods für diese Sitzung nach `extensions_off/` und stellt sie danach (samt `content.xml`) wieder her.
+- Im Spiel selbst steht nichts von Koop: Der Mod liest den Spielstand nur beim Start, ein Menü im Spiel kann ihn nicht mehr wählen.
+- Der Code enthält nur die Adresse des Hosts; die Mods werden **nicht** geprüft. Stimmen sie nicht überein, fällt es erst beim Spielen auf.
 - Anpassungen am Startskript des Mods: AMD-Grafiktreiber nicht mehr fest vorgegeben, Ton und Eingabe nicht mehr abgeschaltet,
   richtige Steam-ID, Startart „Hauptmenü".
 
@@ -23,7 +23,7 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 - Der Mod verbindet **direkt per TCP (Port 7778)**. Spieler außerhalb deines Netzes brauchen ein **VPN** (zum Beispiel Tailscale),
   der Code enthält die Adresse des Hosts. Eine Portfreigabe im Router geht auch, der Server hat aber **kein Passwort**.
 - Der Mod hostet nur über „Spielstand laden und hosten". Aus einer laufenden Welt heraus kann er nicht hosten,
-  deshalb startest du als Host über `x4-koop-starten`.
+  deshalb startest du als Host über den Starter „X4 Koop".
 - Alle Spieler brauchen **dieselben Erweiterungen** und **denselben Spielstand**. Die Spielstand-Übertragung macht der Mod
   per `scp` oder du kopierst die Datei von Hand.
 - **Geschützter UI-Modus muss aus sein**, sonst darf der Mod seine Dateien nicht laden. X4 speichert den Schalter nicht;

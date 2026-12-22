@@ -42,6 +42,8 @@ fi
     if marker in s:
         s = s.replace(marker, add + marker, 1)
 
+s = s.replace('if [ "$ROLE" = "client" ] && [ -n "${X4MP_SAVE:-}" ]; then',
+              'if [ "$ROLE" = "client" ] && [ -n "${X4MP_SAVE:-}" ] && [ "${X4MP_NO_SYNC:-0}" != "1" ]; then', 1)
 s = s.replace('export SteamAppId="294140"', 'export SteamAppId="392160"')
 s = s.replace('export SteamGameId="294140"', 'export SteamGameId="392160"')
 s = s.replace('export VK_ICD_FILENAMES="/usr/share/vulkan/icd.d/radeon_icd.x86_64.json"',

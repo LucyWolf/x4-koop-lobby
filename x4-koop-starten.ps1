@@ -91,6 +91,47 @@ function Set-Defaults {
     foreach ($k in $d.Keys) { if (-not (Test-Path "env:$k")) { Set-Item "env:$k" $d[$k] } }
 }
 
+$B32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+function New-Code($ip) {
+    $by = @($ip.Split(".") | ForEach-Object { [int]$_ }) + @((Get-Random -Minimum 0 -Maximum 256), 0, 0)
+    $bits = ($by | ForEach-Object { [Convert]::ToString($_, 2).PadLeft(8, "0") }) -join ""
+    $bits = $bits + ("0" * ((5 - ($bits.Length % 5)) % 5))
+    $t = ""
+    for ($i = 0; $i -lt $bits.Length; $i += 5) { $t += $B32[[Convert]::ToInt32($bits.Substring($i, 5), 2)] }
+    "$($t.Substring(0,4))-$($t.Substring(4,4))-$($t.Substring(8,4))"
+}
+function Get-IpFromCode($code) {
+    $t = ($code.ToUpper() -replace '[^A-Z0-9]', '')
+    if ($t.Length -ne 12) { return $null }
+    $bits = ""
+    foreach ($c in $t.ToCharArray()) {
+        $i = $B32.IndexOf($c); if ($i -lt 0) { return $null }
+        $bits += [Convert]::ToString($i, 2).PadLeft(5, "0")
+    }
+    $o = @(); for ($k = 0; $k -lt 4; $k++) { $o += [Convert]::ToInt32($bits.Substring($k * 8, 8), 2) }
+    $o -join "."
+}
+function Get-ClientIdentity {
+    $f = Join-Path $PSScriptRoot "x4mp_client.key"
+    if (-not (Test-Path $f)) {
+        Set-Content $f -Value @("key=" + [guid]::NewGuid().ToString(), "name=" + ($env:USERNAME -replace ' ', '_')) -Encoding ASCII
+    }
+    $h = @{}; foreach ($l in (Get-Content $f)) { if ($l -match '^(\w+)=(.*)$') { $h[$Matches[1]] = $Matches[2] } }
+    $h
+}
+
+function Start-Client($saveName, $ohneMods, $serverip) {
+    if ($ohneMods) { Hide-Mods } else { Restore-Mods }
+    Set-MenuEnv "client" $saveName ""
+    Set-Defaults
+    $id = Get-ClientIdentity
+    $env:X4MP_AUTO = "client"; $env:X4MP_SAVE = $saveName; $env:X4MP_SERVER_IP = $serverip
+    $env:X4MP_CLIENT_KEY = $id["key"]; $env:X4MP_CLIENT_NAME = $id["name"]
+    $p = Start-Process (Join-Path $GameDir "X4.exe") -ArgumentList "-nologo" -WorkingDirectory $GameDir -PassThru
+    $p.WaitForExit()
+    Restore-Mods
+}
+
 function Start-Host($saveName, $ohneMods, $hostip) {
     if ($ohneMods) { Hide-Mods } else { Restore-Mods }
     Set-MenuEnv "host" $saveName $hostip
@@ -121,6 +162,9 @@ if ($Selbsttest) {
     Set-MenuEnv "host" "quicksave" "100.64.0.1"
     $m = Get-Content $Menu -Raw
     if ($m -notmatch 'SAVE = "quicksave", HOST_IP = "100.64.0.1"' -or $m -notmatch '-- a' -or $m -notmatch '-- b') { throw "ENVLINE falsch" }
+    $c = New-Code "100.64.12.7"; if ((Get-IpFromCode $c) -ne "100.64.12.7") { throw "Code-Rundlauf falsch: $c" }
+    if ($c -notmatch '^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$') { throw "Codeform falsch: $c" }
+    if ((Get-IpFromCode "XXXX") -ne $null) { throw "ungueltiger Code nicht erkannt" }
     $a = @(Get-Adressen); Write-Host "Adressen: $($a -join ', ')"
     Remove-Item $t -Recurse -Force
     Write-Host "Selbsttest ok"
@@ -137,10 +181,17 @@ if (-not $Profil) {
 }
 
 $f = New-Object System.Windows.Forms.Form
-$f.Text = "X4 Koop"; $f.Size = New-Object System.Drawing.Size(560, 480); $f.StartPosition = "CenterScreen"
-$l1 = New-Object System.Windows.Forms.Label; $l1.Text = (T "Spielstand waehlen (neuester oben):" "Choose a save (newest first):"); $l1.Location = '12,12'; $l1.AutoSize = $true
+$f.Text = "X4 Koop"; $f.Size = New-Object System.Drawing.Size(560, 560); $f.StartPosition = "CenterScreen"
+$rh = New-Object System.Windows.Forms.RadioButton; $rh.Text = (T "Hosten (du startest die Welt)" "Host (you start the world)"); $rh.Location = '12,12'; $rh.Size = '250,24'; $rh.Checked = $true
+$rj = New-Object System.Windows.Forms.RadioButton; $rj.Text = (T "Beitreten (mit Code)" "Join (with code)"); $rj.Location = '270,12'; $rj.Size = '250,24'
+$lc = New-Object System.Windows.Forms.Label; $lc.Text = (T "Code vom Host:" "Code from the host:"); $lc.Location = '12,46'; $lc.AutoSize = $true
+$tc = New-Object System.Windows.Forms.TextBox; $tc.Location = '12,66'; $tc.Size = '240,24'; $tc.CharacterCasing = "Upper"
+$la = New-Object System.Windows.Forms.Label; $la.Text = (T "Meine Adresse fuer den Code (VPN-Adresse, falls vorhanden):" "My address for the code (VPN address if available):"); $la.Location = '12,46'; $la.AutoSize = $true
+$ad = New-Object System.Windows.Forms.ComboBox; $ad.Location = '12,66'; $ad.Size = '240,24'
+foreach ($a in (Get-Adressen)) { [void]$ad.Items.Add($a) }; if ($ad.Items.Count) { $ad.SelectedIndex = 0 }
+$l1 = New-Object System.Windows.Forms.Label; $l1.Text = (T "Spielstand waehlen (neuester oben):" "Choose a save (newest first):"); $l1.Location = '12,104'; $l1.AutoSize = $true
 $lv = New-Object System.Windows.Forms.ListView; $lv.View = "Details"; $lv.FullRowSelect = $true; $lv.MultiSelect = $false
-$lv.Location = '12,36'; $lv.Size = '520,270'
+$lv.Location = '12,128'; $lv.Size = '520,270'
 [void]$lv.Columns.Add((T "Name" "Name"), 220); [void]$lv.Columns.Add((T "Geaendert" "Modified"), 160); [void]$lv.Columns.Add((T "Groesse" "Size"), 100)
 foreach ($s in (Get-Saves)) {
     $it = New-Object System.Windows.Forms.ListViewItem($s.Name -replace '\.xml\.gz$','')
@@ -149,18 +200,31 @@ foreach ($s in (Get-Saves)) {
 }
 if ($lv.Items.Count) { $lv.Items[0].Selected = $true }
 $cb = New-Object System.Windows.Forms.CheckBox; $cb.Text = (T "Ohne Mods starten (nur Spiel + DLCs, empfohlen wenn Mitspieler keine Mods hat)" "Start without mods (game + DLCs only, recommended if your partner has no mods)")
-$cb.Location = '12,316'; $cb.Size = '520,32'; $cb.Checked = $true
-$l2 = New-Object System.Windows.Forms.Label; $l2.Text = (T "Meine Adresse fuer den Code (VPN-Adresse, falls vorhanden):" "My address for the code (VPN address if available):"); $l2.Location = '12,356'; $l2.AutoSize = $true
-$ad = New-Object System.Windows.Forms.ComboBox; $ad.Location = '12,378'; $ad.Size = '240,24'
-foreach ($a in (Get-Adressen)) { [void]$ad.Items.Add($a) }; if ($ad.Items.Count) { $ad.SelectedIndex = 0 }
-$go = New-Object System.Windows.Forms.Button; $go.Text = (T "Hosten" "Host"); $go.Location = '332,374'; $go.Size = '100,32'
-$no = New-Object System.Windows.Forms.Button; $no.Text = (T "Abbrechen" "Cancel"); $no.Location = '440,374'; $no.Size = '92,32'
+$cb.Location = '12,408'; $cb.Size = '520,32'; $cb.Checked = $true
+$go = New-Object System.Windows.Forms.Button; $go.Text = (T "Starten" "Start"); $go.Location = '332,462'; $go.Size = '100,32'
+$no = New-Object System.Windows.Forms.Button; $no.Text = (T "Abbrechen" "Cancel"); $no.Location = '440,462'; $no.Size = '92,32'
 $no.Add_Click({ $f.Close() })
+$sync = { $h = $rh.Checked; $la.Visible = $h; $ad.Visible = $h; $lc.Visible = -not $h; $tc.Visible = -not $h }
+$rh.Add_CheckedChanged($sync); & $sync
 $go.Add_Click({
     if (-not $lv.SelectedItems.Count) { return }
-    if (-not $ad.Text) { [System.Windows.Forms.MessageBox]::Show((T "Keine Adresse gefunden." "No address found."), "X4 Koop") | Out-Null; return }
-    $script:save = $lv.SelectedItems[0].Text; $script:ohne = $cb.Checked; $script:ip = $ad.Text; $f.Close()
+    if ($rh.Checked) {
+        if ($ad.Text -notmatch '^\d+\.\d+\.\d+\.\d+$') { [System.Windows.Forms.MessageBox]::Show((T "Keine gueltige Adresse." "No valid address."), "X4 Koop") | Out-Null; return }
+        $script:role = "host"; $script:ip = $ad.Text
+    } else {
+        $ip = Get-IpFromCode $tc.Text
+        if (-not $ip) { [System.Windows.Forms.MessageBox]::Show((T "Das ist kein gueltiger Code." "That is not a valid code."), "X4 Koop") | Out-Null; return }
+        $script:role = "join"; $script:ip = $ip
+    }
+    $script:save = $lv.SelectedItems[0].Text; $script:ohne = $cb.Checked; $f.Close()
 })
-$f.Controls.AddRange(@($l1,$lv,$cb,$l2,$ad,$go,$no))
+$f.Controls.AddRange(@($rh,$rj,$lc,$tc,$la,$ad,$l1,$lv,$cb,$go,$no))
 [void]$f.ShowDialog()
-if ($script:save) { Start-Host $script:save $script:ohne $script:ip }
+if ($script:save -and $script:role -eq "host") {
+    $code = New-Code $script:ip
+    try { [System.Windows.Forms.Clipboard]::SetText($code) } catch {}
+    [System.Windows.Forms.MessageBox]::Show(((T "Dein Code:" "Your code:") + "`r`n`r`n$code`r`n`r`n" + (T "(liegt in der Zwischenablage)`r`n`r`nGib ihn dem Mitspieler. Er gilt, solange dein Spiel laeuft. Nach OK startet X4." "(copied to the clipboard)`r`n`r`nGive it to your partner. It is valid while your game runs. X4 starts after OK.")), "X4 Koop") | Out-Null
+    Start-Host $script:save $script:ohne $script:ip
+} elseif ($script:save -and $script:role -eq "join") {
+    Start-Client $script:save $script:ohne $script:ip
+}

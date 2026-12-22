@@ -639,6 +639,13 @@ local function install()
         end
     end
 
+    -- Seit v1.0.6 steht Koop nicht mehr im Spielmenue: Hosten und Beitreten
+    -- laufen ueber den Starter "X4 Koop" (der Mod liest den Spielstand nur beim Start).
+    if not K.SHOW_KOOP then
+        K.menu, K.cfg = menu, config
+        return true
+    end
+
     -- Ein Eintrag "Koop" vor der Trennlinie ueber "Einstellungen".
     local pos = #main_defs + 1
     for i, o in ipairs(main_defs) do
