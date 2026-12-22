@@ -605,10 +605,7 @@ show_koop = function()
     end
 end
 
-local installed = false
-
 local function install()
-    if installed then return true end
 
     -- Refresh the API handle in case it was set after this file loaded.
     api = _G.__X4NATIVE_API
@@ -629,6 +626,9 @@ local function install()
         return false
     end
 
+    for _, o in ipairs(main_defs) do
+        if o and o.id == "x4mp_koop" and K.menu == menu then return true end
+    end
     K.menu, K.cfg = menu, config
 
     -- Remove any previously injected rows (idempotent).
@@ -652,7 +652,8 @@ local function install()
 
     -- Wrap submenuHandler to intercept our custom submenu.
     local orig_handler = menu.submenuHandler
-    if type(orig_handler) == "function" then
+    if type(orig_handler) == "function" and not menu.__koop_wrapped then
+        menu.__koop_wrapped = true
         menu.submenuHandler = function(optionParameter)
             if optionParameter == "x4mp_koop" then
                 K.joinMsg = nil
@@ -663,21 +664,34 @@ local function install()
         end
     end
 
-    installed = true
+    -- Jedes Oeffnen der Optionen prueft, ob der Eintrag noch da ist
+    -- (nach "Zurueck zum Hauptmenue" wird die Oberflaeche neu aufgebaut).
+    if type(menu.displayOptions) == "function" and not menu.__koop_disp then
+        menu.__koop_disp = true
+        local orig_disp = menu.displayOptions
+        menu.displayOptions = function(...)
+            pcall(install)
+            return orig_disp(...)
+        end
+    end
+
     if api.log then api.log(1, "X4MP menu: main-menu buttons installed") end
     return true
 end
 
 -- Try immediately; retry on UI-init events if the menu isn't loaded yet.
-if not install() then
-    local function retry()
-        if install() then
-            -- installed; nothing else to do
-        end
+do
+    local a0 = _G.__X4NATIVE_API
+    if a0 and a0.log then a0.log(1, "X4MP menu: Datei geladen") end
+    install()
+    local function retry(ev)
+        local ok = install()
+        local a1 = _G.__X4NATIVE_API
+        if a1 and a1.log then a1.log(1, "X4MP menu: Ereignis " .. tostring(ev) .. " -> " .. tostring(ok)) end
     end
     pcall(function()
-        RegisterEvent("gfx_ok", retry)
-        RegisterEvent("show",    retry)
+        RegisterEvent("gfx_ok", function() retry("gfx_ok") end)
+        RegisterEvent("show",   function() retry("show") end)
     end)
 end
 
