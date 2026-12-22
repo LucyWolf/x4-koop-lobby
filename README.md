@@ -40,6 +40,8 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 curl -fsSL https://raw.githubusercontent.com/LucyWolf/x4-koop-lobby/master/install.sh | bash
 ```
 
+Oder einfach die Datei **X4-Koop-installieren.desktop** aus dem Release herunterladen und doppelklicken (ggf. Rechtsklick → Eigenschaften → Ausführbar).
+
 Danach gibt es im Startmenü den Eintrag **X4 Koop** (oder `x4-koop-starten`). Anderer Spielordner: `X4_DIR="/pfad/zu/X4 Foundations"` vor `bash` setzen.
 
 Voraussetzung: `git`, `python3`, Steam läuft. Danach in X4 unter Einstellungen → Erweiterungen `x4native`, `x4mp`, `x4mp_stream` einschalten.
