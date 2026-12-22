@@ -3,6 +3,7 @@
 #   Still (vom Setup aufgerufen):  -Silent [-SetUiSafe]
 param([string]$GameDir = "", [switch]$Silent, [switch]$SetUiSafe)
 $ErrorActionPreference = "Stop"
+try { Start-Transcript -Path (Join-Path $PSScriptRoot "install.log") -Force | Out-Null } catch {}
 
 if (-not $GameDir) {
     foreach ($c in @("C:\Program Files (x86)\Steam\steamapps\common\X4 Foundations",

@@ -31,6 +31,8 @@ jobs:
           New-Item "$g\X4.exe" -ItemType File | Out-Null
           $p = Start-Process -FilePath "dist\X4-Koop-Setup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/GAMEDIR=`"$g`"","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -ErrorAction SilentlyContinue | Select-Object -Last 40; throw "Setup Exitcode $($p.ExitCode)" }
+          $log = "$env:LOCALAPPDATA\X4-Koop-Lobby\install.log"
+          if (Test-Path $log) { Write-Host "--- install.log ---"; Get-Content $log }
           foreach ($e in 'x4native','x4mp','x4mp_stream') { if (-not (Test-Path "$g\extensions\$e\content.xml")) { throw "fehlt: $e" } }
           if (-not (Select-String -Path "$g\extensions\x4mp\ui\x4mp_menu.lua" -Pattern "SPRACHEN-BEGIN" -Quiet)) { throw "Koop-Menue nicht eingebaut" }
           Write-Host "Installation ok"
