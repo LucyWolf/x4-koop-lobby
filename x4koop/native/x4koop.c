@@ -2,16 +2,13 @@
  * x4koop — kleine x4native-Erweiterung, die vor dem Multiplayer-Mod (x4mp) lädt.
  *
  * x4mp liest seine Einstellungen nur über getenv() in seinem x4native_init.
- * Diese Erweiterung hat eine kleinere Priorität (10 < 50) und setzt die Werte
- * vorher im laufenden Prozess. Damit braucht es weder Starter noch
- * Steam-Startoption:
+ * Diese Erweiterung hat eine kleinere Priorität (10 < 50) und setzt vorher
+ * X4MP_SAVE=koop_start. Das Spiel startet ganz normal im Titelbild.
  *
- *   host=1 (x4koop.cfg): beim Spielstart wird der neueste Spielstand als
- *     koop_start kopiert und x4mp hostet ihn sofort (X4MP_AUTO=host).
- *     Spätere Initialisierungen (Zurück zum Hauptmenü) schalten das
- *     Auto-Hosten ab, sonst würde x4mp dort eine neue Welt anfangen.
- *   host=0: nur X4MP_SAVE=koop_start, damit Beitreten im Titelbild den
- *     Spielstand des Hosts lädt.
+ *   host=1 (x4koop.cfg): Lädt man einen Spielstand (Laden-Menü), meldet das
+ *     Menü ihn hier ("x4koop_load"). Er wird nach koop_start kopiert und x4mp
+ *     bekommt "hosten" - der Mod lädt ihn und ist online.
+ *   host=0: Laden bleibt ganz normal; Beitreten im Titelbild lädt koop_start.
  *
  * Was schon von außen gesetzt ist (Starter, Startoption), bleibt unangetastet.
  */
@@ -64,10 +61,6 @@ static void w_setenv(const char *k, const char *v)
 #  define SEP "/"
 #endif
 
-/* Beim Start initialisiert x4native zweimal kurz hintereinander (unter 2 s). Das Laden der
- * Welt löst keine weitere Initialisierung aus; die nächste kommt erst mit "Zurück zum
- * Hauptmenü" - frühestens nach dem Laden (20 s und mehr). */
-#define FIRST_WINDOW 15
 
 static char g_log[1024];
 
@@ -195,68 +188,153 @@ static int copy_file(const char *from, const char *to)
     return rename(tmp, to) == 0;
 }
 
-EXPORT int x4native_api_version(void) { return 1; }
+/* Anfang von X4NativeAPI (eg3r/X4Native sdk/x4native_extension.h, API 1).
+ * Nur die ersten Felder werden gebraucht; ihre Lage ist gegen x4mp.so geprüft
+ * (log liegt bei +0x30). */
+typedef void (*evcb_t)(const char *event_name, void *data, void *userdata);
+typedef struct {
+    int api_version;
+    int (*subscribe)(const char *event_name, evcb_t cb, void *userdata, void *api);
+    void (*unsubscribe)(int id);
+    void (*raise_event)(const char *event_name, void *data);
+    int (*raise_lua_event)(const char *event_name, const char *param);
+    int (*register_lua_bridge)(const char *lua_event, const char *cpp_event);
+    void (*log)(int level, const char *msg);
+} X4API;
 
-EXPORT int x4native_init(void *api)
+static X4API *g_api;
+static char g_prof[1100];
+static char g_dir[1024];
+static int g_sub = -1;
+
+static int valid_name(const char *n)
 {
-    (void)api;
-    char dir[1024];
-    own_dir(dir, sizeof dir);
+    if (!n || !*n || strlen(n) > 200) return 0;
+    for (const char *c = n; *c; c++)
+        if (!((*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') ||
+              (*c >= '0' && *c <= '9') || *c == '_' || *c == '-'))
+            return 0;
+    return 1;
+}
 
-    char prof[1100] = "", save[256] = "";
-    int have = newest_save(prof, sizeof prof, save, sizeof save);
-    if (have) snprintf(g_log, sizeof g_log, "%s" SEP "x4koop.log", prof);
+static int file_exists(const char *p)
+{
+    struct stat st;
+    return stat(p, &st) == 0;
+}
 
-    time_t now = time(NULL);
-    const char *t0s = getenv("X4KOOP_T0");
-    if (!t0s || !*t0s) {
-        char b[32];
-        snprintf(b, sizeof b, "%lld", (long long)now);
-        setenv("X4KOOP_T0", b, 1);
-        t0s = getenv("X4KOOP_T0");
-    }
-    long long t0 = t0s ? atoll(t0s) : (long long)now;
-    int startphase = (now - t0) < FIRST_WINDOW;
-    int host = read_host_flag(dir);
-    int we_set_auto = env_set("X4KOOP_AUTO_OURS");
-
-    if (env_set("X4MP_AUTO") && !we_set_auto) {
-        logf_("X4MP_AUTO ist von außen gesetzt (%s) - nichts geändert", getenv("X4MP_AUTO"));
-        return 0;
-    }
-
-    if (host && startphase) {
-        if (!we_set_auto) {
-            if (!have) {
-                logf_("kein Spielstand gefunden - normaler Start");
-                return 0;
-            }
-            if (strcmp(save, "koop_start")) {
-                char from[1600], to[1600];
-                snprintf(from, sizeof from, "%s" SEP "save" SEP "%s.xml.gz", prof, save);
-                snprintf(to, sizeof to, "%s" SEP "save" SEP "koop_start.xml.gz", prof);
-                if (!copy_file(from, to)) {
-                    logf_("Kopieren %s -> koop_start fehlgeschlagen - normaler Start", save);
-                    return 0;
-                }
-            }
-            setenv("X4MP_SAVE", "koop_start", 1);
-            setenv("X4MP_AUTO", "host", 1);
-            setenv("X4KOOP_AUTO_OURS", "1", 1);
-            logf_("Start: hoste neuesten Spielstand '%s' (als koop_start)", save);
-        } else {
-            logf_("Startphase, Auto-Hosten bleibt an");
-        }
-    } else {
-        if (we_set_auto) {
-            unsetenv("X4MP_AUTO");
-            unsetenv("X4KOOP_AUTO_OURS");
-            logf_("nach der Startphase: Auto-Hosten aus (kein neues Spiel im Hauptmenü)");
-        }
-        if (!env_set("X4MP_SAVE")) setenv("X4MP_SAVE", "koop_start", 1);
-        if (!host) logf_("Beitreten-Modus: X4MP_SAVE=koop_start");
+/* Spielstand <name> nach koop_start kopieren (gleiche Endung, die andere Fassung weg) */
+static int make_koop_start(const char *name)
+{
+    if (!strcmp(name, "koop_start")) return 1;
+    static const char *ext[] = { ".xml.gz", ".xml" };
+    for (int i = 0; i < 2; i++) {
+        char from[1600], to[1600], other[1600];
+        snprintf(from, sizeof from, "%s" SEP "save" SEP "%s%s", g_prof, name, ext[i]);
+        if (!file_exists(from)) continue;
+        snprintf(to, sizeof to, "%s" SEP "save" SEP "koop_start%s", g_prof, ext[i]);
+        snprintf(other, sizeof other, "%s" SEP "save" SEP "koop_start%s", g_prof, ext[1 - i]);
+        if (!copy_file(from, to)) return 0;
+        remove(other);
+        return 1;
     }
     return 0;
 }
 
-EXPORT void x4native_shutdown(void) {}
+/* Lua (Laden-Menü) -> "x4koop_load" mit dem Namen des Spielstands */
+static void on_load(const char *ev, void *data, void *ud)
+{
+    (void)ev; (void)ud;
+    const char *name = (const char *)data;
+    int host = read_host_flag(g_dir);
+    if (!host || env_set("X4KOOP_EXTERN") || !valid_name(name) || !g_prof[0]) {
+        logf_("Laden '%s': normal (host=%d)", name ? name : "?", host);
+        g_api->raise_lua_event("x4koop_ack", "plain");
+        return;
+    }
+    if (!make_koop_start(name)) {
+        logf_("Laden '%s': Kopieren nach koop_start fehlgeschlagen - normal laden", name);
+        g_api->raise_lua_event("x4koop_ack", "plain");
+        return;
+    }
+    setenv("X4MP_SAVE", "koop_start", 1);
+    /* Beim Laden initialisiert x4native alle Erweiterungen neu; x4mp vergisst dabei
+     * den Host-Auftrag. X4MP_AUTO=host liest es auch nach dem Neuladen - bis die
+     * Welt geladen ist (on_game_loaded nimmt es zurück). */
+    setenv("X4MP_AUTO", "host", 1);
+    setenv("X4KOOP_AUTO_OURS", "1", 1);
+    logf_("Laden '%s': als Host (koop_start)", name);
+    g_api->raise_lua_event("x4koop_ack", "host");
+    g_api->raise_event("x4mp_host_request", NULL);
+}
+
+/* Welt geladen: Auto-Hosten zurücknehmen, sonst hostet x4mp nach "Zurück zum
+ * Hauptmenü" wieder (x4mp hat den Wert schon bei seiner Initialisierung gelesen). */
+static void on_game_loaded(const char *ev, void *data, void *ud)
+{
+    (void)ev; (void)data; (void)ud;
+    if (env_set("X4KOOP_AUTO_OURS")) {
+        unsetenv("X4MP_AUTO");
+        unsetenv("X4KOOP_AUTO_OURS");
+        logf_("Welt geladen - Auto-Hosten zurückgenommen");
+    }
+}
+
+static int g_sub2 = -1;
+static int g_sub3 = -1;
+
+/* Testschalter: X4KOOP_TEST=<spielstand> löst nach ~5 s im Titelbild einmal
+ * "Laden" aus, genau wie das Laden-Menü (für Tests ohne Mausklick). */
+static int g_frames;
+static void on_frame(const char *ev, void *data, void *ud)
+{
+    (void)ev; (void)data; (void)ud;
+    const char *t = getenv("X4KOOP_TEST");
+    if (!t || !*t || env_set("X4KOOP_TEST_DONE")) return;
+    if (++g_frames < 300) return;
+    setenv("X4KOOP_TEST_DONE", "1", 1);
+    char name[256];
+    snprintf(name, sizeof name, "%s", t);
+    logf_("Test: lade '%s'", name);
+    on_load("x4koop_load", name, NULL);
+}
+
+EXPORT int x4native_api_version(void) { return 1; }
+
+EXPORT int x4native_init(void *api)
+{
+    g_api = (X4API *)api;
+    own_dir(g_dir, sizeof g_dir);
+
+    char save[256] = "";
+    if (newest_save(g_prof, sizeof g_prof, save, sizeof save))
+        snprintf(g_log, sizeof g_log, "%s" SEP "x4koop.log", g_prof);
+
+    /* Was Starter oder Steam-Startoption setzen, bleibt unangetastet */
+    if (env_set("X4MP_AUTO") && !env_set("X4KOOP_AUTO_OURS") && !env_set("X4KOOP_EXTERN_CHECKED")) {
+        setenv("X4KOOP_EXTERN", "1", 1);
+        logf_("X4MP_AUTO ist von außen gesetzt (%s) - x4koop greift nicht ein", getenv("X4MP_AUTO"));
+    }
+    setenv("X4KOOP_EXTERN_CHECKED", "1", 1);
+    if (!env_set("X4MP_SAVE")) setenv("X4MP_SAVE", "koop_start", 1);
+
+    if (g_api && g_api->api_version >= 1 && g_api->subscribe)
+    {
+        g_sub = g_api->subscribe("x4koop_load", on_load, NULL, api);
+        g_sub2 = g_api->subscribe("on_game_loaded", on_game_loaded, NULL, api);
+        if (env_set("X4KOOP_TEST") && !env_set("X4KOOP_TEST_DONE"))
+            g_sub3 = g_api->subscribe("on_frame_update", on_frame, NULL, api);
+    }
+    logf_("bereit (host=%d)", read_host_flag(g_dir));
+    return 0;
+}
+
+EXPORT void x4native_shutdown(void)
+{
+    if (g_api && g_api->unsubscribe) {
+        if (g_sub >= 0) g_api->unsubscribe(g_sub);
+        if (g_sub2 >= 0) g_api->unsubscribe(g_sub2);
+        if (g_sub3 >= 0) g_api->unsubscribe(g_sub3);
+    }
+    g_sub = g_sub2 = g_sub3 = -1;
+}

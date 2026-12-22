@@ -755,6 +755,35 @@ local function install()
 
     -- Jedes Oeffnen der Optionen prueft, ob der Eintrag noch da ist
     -- (nach "Zurueck zum Hauptmenue" wird die Oberflaeche neu aufgebaut).
+    -- Laden eines Spielstands: an x4koop melden. Mit host=1 kopiert x4koop ihn
+    -- nach koop_start und laesst x4mp ihn als Host laden (online). Sonst, oder
+    -- ohne Antwort binnen 3 Sekunden, laedt X4 ganz normal.
+    for _, fname in ipairs({ "loadGameCallback", "loadSaveCallback" }) do
+        local orig = menu[fname]
+        if type(orig) == "function" and not menu["__koop_" .. fname] then
+            menu["__koop_" .. fname] = orig
+            menu[fname] = function(a1, a2)
+                -- loadGameCallback(filename, checked) / loadSaveCallback(_, filename)
+                local filename = (fname == "loadGameCallback") and a1 or a2
+                if K.loadBypass or type(filename) ~= "string" or not (api and api.raise_event) then
+                    return orig(a1, a2)
+                end
+                local p = { orig = orig, a1 = a1, a2 = a2 }
+                K.pendingLoad = p
+                pcall(function() api.raise_event("x4koop_load", filename) end)
+                if K.pendingLoad == p and type(Helper) == "table" and Helper.addDelayedOneTimeCallbackOnUpdate and getElapsedTime then
+                    Helper.addDelayedOneTimeCallbackOnUpdate(function()
+                        if K.pendingLoad == p then
+                            K.pendingLoad = nil
+                            if api and api.log then api.log(1, "X4MP menu: keine Antwort von x4koop - normal laden") end
+                            K.loadBypass = true; pcall(orig, a1, a2); K.loadBypass = false
+                        end
+                    end, true, getElapsedTime() + 3)
+                end
+            end
+        end
+    end
+
     -- "Zurueck zum Hauptmenue" ruft QuitModule(). Nach NewMultiplayerGame baut X4
     -- darauf die Multiplayer-Welt neu auf (= neues Spiel statt Titelbild).
     -- Das Titelbild selbst ist NewGame("startmenu") - genau das aufrufen.
@@ -793,6 +822,19 @@ do
         local a1 = _G.__X4NATIVE_API
         if a1 and a1.log then a1.log(1, "X4MP menu: Ereignis " .. tostring(ev) .. " -> " .. tostring(ok)) end
     end
+    pcall(function()
+        RegisterEvent("x4koop_ack", function(_, mode)
+            local p = K.pendingLoad
+            K.pendingLoad = nil
+            if api and api.log then api.log(1, "X4MP menu: x4koop -> " .. tostring(mode)) end
+            if not p then return end
+            if mode == "host" then
+                if K.menu and K.menu.displayInit then pcall(K.menu.displayInit) end
+            else
+                K.loadBypass = true; pcall(p.orig, p.a1, p.a2); K.loadBypass = false
+            end
+        end)
+    end)
     pcall(function()
         RegisterEvent("gfx_ok", function() retry("gfx_ok") end)
         RegisterEvent("show",   function() retry("show") end)

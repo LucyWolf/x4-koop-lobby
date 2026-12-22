@@ -8,11 +8,12 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 
 ## Was dazukommt
 
-- **X4 ganz normal starten** (Steam „Spielen“), ohne Starter und ohne Steam-Startoption. Die kleine Erweiterung
-  **`x4koop`** lädt vor dem Mod und stellt ihn im Spiel selbst ein (`extensions/x4koop/x4koop.cfg`):
-  - **`host=1`**: Beim Spielstart wird der **neueste Spielstand** (auch Autosave) als `koop_start` kopiert und gleich
-    **als Host geladen**. Es gibt nichts zu klicken, der Server wartet auf Port 7778.
-  - **`host=0`** (Standard): nur Beitreten.
+- **X4 ganz normal starten** (Steam „Spielen“), ohne Starter und ohne Steam-Startoption. X4 startet wie immer im
+  Titelbild. Die kleine Erweiterung **`x4koop`** lädt vor dem Mod und stellt ihn im Spiel selbst ein
+  (`extensions/x4koop/x4koop.cfg`):
+  - **`host=1`**: Lädst du einen Spielstand (Laden-Menü), wird er nach `koop_start` kopiert und vom Mod **als Host
+    geladen**. Es gibt nur einen Ladebildschirm, danach wartet der Server auf Port 7778.
+  - **`host=0`** (Standard): Laden bleibt ganz normal.
 - **Beitreten im Titelbild**: Optionen → **Koop**, die Adresse des Hosts eintragen (zum Beispiel `192.168.178.46`,
   ein Code geht auch) → **Beitreten**. Der Spielstand des Hosts muss vorher als `koop_start.xml.gz` im eigenen
   Speicherordner liegen.
@@ -28,15 +29,16 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 - Der Mod verbindet **direkt per TCP (Port 7778)**. Spieler außerhalb deines Netzes brauchen ein **VPN** (zum Beispiel Tailscale),
   der Code enthält die Adresse des Hosts. Eine Portfreigabe im Router geht auch, der Server hat aber **kein Passwort**.
 - Der Mod hostet nur über „Spielstand laden und hosten“. Aus einer laufenden Welt heraus kann er nicht hosten,
-  deshalb hostet `x4koop` gleich beim Spielstart.
+  deshalb hängt `x4koop` sich ans Laden.
 - Linux-Firewall (ufw): `sudo ufw allow from 192.168.178.0/24 to any port 7778 proto tcp` (eigenes Netz anpassen).
 - Alle Spieler brauchen **dieselben Erweiterungen** und **denselben Spielstand**. Die Spielstand-Übertragung macht der Mod
   per `scp` oder du kopierst die Datei von Hand.
 - **Geschützter UI-Modus muss aus sein**, sonst darf der Mod seine Dateien nicht laden. X4 speichert den Schalter nicht;
   die Installationsskripte tragen ihn in die `config.xml` ein (`<uisafemode>false</uisafemode>`), dort bleibt er.
   Das heißt: Erweiterungen dürfen auf deinen Rechner zugreifen. Nur Mods installieren, denen du traust.
-- Stand: Unter Linux sind normaler Start mit Auto-Hosten und „Zurück zum Hauptmenü“ im echten Spiel getestet. Die
-  Windows-Fassung von `x4koop` ist nur unter Wine geprüft. **Beitreten** von einem zweiten Rechner ist noch nicht gegengetestet.
+- Stand: Unter Linux sind getestet: normaler Start ins Titelbild, Laden als Host (online, von einem zweiten Rechner
+  erreichbar) und „Zurück zum Hauptmenü“. Die Windows-Fassung von `x4koop` ist nur unter Wine geprüft.
+  **Beitreten** von einem zweiten Rechner ist noch nicht gegengetestet.
 
 ## Installation
 
@@ -80,8 +82,12 @@ Deutsch und Englisch sind von Hand geschrieben, **alle anderen sind maschinell �
 
 - X4MP liest seine Einstellungen nur per `getenv()` in seinem `x4native_init`. `x4koop` (Quelltext in `x4koop/native/x4koop.c`,
   gebaut mit `tools/build_x4koop.sh`) hat bei x4native die kleinere Priorität (10 statt 50) und setzt die Werte vorher im
-  laufenden Prozess. Unter Windows geschieht das in der UCRT, aus der `x4mp.dll` liest. Nur die ersten Initialisierungen
-  (die ersten 15 Sekunden) hosten; die nächste kommt erst mit „Zurück zum Hauptmenü“ und schaltet das Auto-Hosten ab.
+  laufenden Prozess. Unter Windows geschieht das in der UCRT, aus der `x4mp.dll` liest.
+- Laden: Das Menü schickt den Namen des Spielstands per x4native-Ereignis `x4koop_load` an `x4koop`. Das kopiert ihn
+  nach `koop_start`, setzt für diesen einen Ladevorgang `X4MP_AUTO=host` (x4native lädt beim Laden alle Erweiterungen
+  neu, der Mod würde den Auftrag sonst vergessen) und sendet `x4mp_host_request`. Ist die Welt geladen, wird
+  `X4MP_AUTO` zurückgenommen. Antwortet `x4koop` nicht binnen 3 Sekunden, lädt X4 normal.
+- Testschalter: `X4KOOP_TEST=<spielstand>` löst im Titelbild einmal „Laden“ aus, ohne Mausklick.
 - X4s Lua darf keine Umgebungsvariablen lesen (`os` und `ffi.getenv` sind gesperrt). Das Startskript schreibt deshalb
   Startart, Spielstand und Adresse als Zeile `local __ENV = { … } -- ENVLINE` direkt in `x4mp_menu.lua`.
 - Der Code besteht aus der IPv4-Adresse (4 Byte), einem Zufallswert und einem 16-Bit-Fingerabdruck der aktiven
