@@ -4,7 +4,7 @@
 #   x4-koop-starten --wiederherstellen   verschobene Mods zurueckholen (nach einem Absturz)
 # Pfade: X4_DIR (Spielordner) und X4_PROFIL (Ordner mit save/ und content.xml) koennen gesetzt werden.
 set -u
-SAVE=""; SERVER_IP=""; HOST_IP=""; CODE=""
+SAVE=""; SERVER_IP=""; HOST_IP=""; CODE=""; FENSTER=""; GUI="${GUI:-}"
 
 # Per Menue/Doppelklick gestartet (kein Terminal): in einem Terminal neu oeffnen
 GUI=""
@@ -81,6 +81,8 @@ if [ -f "$LISTE" ]; then
     wiederherstellen
 fi
 
+mkdir -p "$HOME/.local/share/applications"
+[ -e "$HOME/.local/share/applications/x4-koop-auswahl.desktop" ] || printf '[Desktop Entry]\nType=Application\nName=X4 Koop (Auswahl)\nComment=Spielstand waehlen, beitreten oder hosten\nExec=%s --auswahl\nTerminal=false\nCategories=Game;\n' "$(readlink -f "$0")" > "$HOME/.local/share/applications/x4-koop-auswahl.desktop"
 mapfile -t DATEIEN < <(ls -1t "$SAVES"/*.xml.gz 2>/dev/null)
 [ "${#DATEIEN[@]}" -gt 0 ] || { echo "Keine Spielstaende gefunden in $SAVES" >&2; exit 1; }
 
@@ -146,11 +148,10 @@ def ip_aus_code(c):
 files = sorted((f for f in os.listdir(saves) if f.endswith(".xml.gz")), key=lambda f: -os.path.getmtime(os.path.join(saves, f)))
 root = tk.Tk(); root.title("X4 Koop"); root.geometry("620x560")
 res = {}
-role = tk.StringVar(value="play"); mods = tk.BooleanVar(value=False)
+role = tk.StringVar(value="host"); mods = tk.BooleanVar(value=False)
 f = ttk.Frame(root, padding=14); f.pack(fill="both", expand=True)
 ttk.Label(f, text="Was moechtest du tun?", font=("", 11, "bold")).pack(anchor="w")
-for v, t in (("play", "Spielen - normal starten, im Spiel dann Esc > Koop > Hosten"),
-             ("host", "Hosten - Spielstand waehlen, X4 startet als Host"),
+for v, t in (("host", "Hosten - Spielstand waehlen, X4 startet als Host"),
              ("join", "Beitreten - Code vom Host eingeben")):
     ttk.Radiobutton(f, text=t, value=v, variable=role, command=lambda: umschalten()).pack(anchor="w", pady=2)
 opt = ttk.Frame(f); opt.pack(fill="x", pady=(10, 4))
@@ -199,6 +200,16 @@ if not res: sys.exit(1)
 for k, v in res.items(): print(f"{k}='{v}'")
 P
 }
+
+QUICK=""
+if [ "${1:-}" != "--auswahl" ]; then
+    # Standard: ohne Fragen den neuesten Spielstand laden und gleich als Host online gehen
+    QUICK=1; ROLLE=host; M=1
+    SAVE="$(basename "${DATEIEN[0]}" .xml.gz)"
+    HOST_IP="$(eigene_adresse)"
+    [[ "$HOST_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { zeige "Keine Adresse gefunden. Bitte 'X4 Koop (Auswahl)' benutzen."; exit 1; }
+fi
+if [ -z "$QUICK" ]; then
 
 FENSTER=""
 if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && python3 -c "import tkinter" 2>/dev/null; then FENSTER=1; fi
@@ -268,12 +279,20 @@ else
     fi
 fi
 
+fi
+
 if [ "$ROLLE" = host ]; then
     [ -n "$HOST_IP" ] || HOST_IP="$(frage_text "Deine Adresse fuer den Code (VPN-Adresse, falls vorhanden):" "$(eigene_adresse)")" || exit 0
     [[ "$HOST_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { zeige "Keine gueltige Adresse."; exit 1; }
     CODE="$(code_aus_ip "$HOST_IP")"
     in_zwischenablage "$CODE"
-    zeige "Dein Code:\n\n$CODE\n\n(liegt in der Zwischenablage)\n\nGib ihn dem Mitspieler. Er gilt, solange dein Spiel laeuft. Nach OK startet X4."
+    if [ -n "$QUICK" ]; then
+        MSG="Dein Code: $CODE  (Zwischenablage) - Spielstand: $SAVE"
+        if command -v kdialog >/dev/null 2>&1; then kdialog --title "X4 Koop" --passivepopup "$MSG" 40 &
+        elif command -v notify-send >/dev/null 2>&1; then notify-send "X4 Koop" "$MSG"; fi
+    else
+        zeige "Dein Code:\n\n$CODE\n\n(liegt in der Zwischenablage)\n\nGib ihn dem Mitspieler. Er gilt, solange dein Spiel laeuft. Nach OK startet X4."
+    fi
 fi
 [ -n "$GUI$FENSTER" ] && exec > "$HOME/x4-koop-start.log" 2>&1
 
