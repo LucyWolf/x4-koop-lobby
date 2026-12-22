@@ -17,6 +17,7 @@ S = {
  err_mods="The mods do not match. Compare the host's mod list with yours (below) and load the same extensions.",
  connecting="Connecting to %s ...",
  host_newgame="Hosting works only through the X4 Koop launcher (pick your save there), not from this menu. Quit X4 and open the launcher.",
+ restart_msg="Saving your world. X4 closes in a moment and restarts as host with this save - the code appears in a window.",
  mods_h="Active mods in this game (%d, fingerprint %s)"),
 49: dict(  # Deutsch
  koop="Koop", host_h="Hosten", host_btn="Koop-Spiel hosten",
@@ -30,6 +31,7 @@ S = {
  err_mods="Die Mods sind nicht gleich. Vergleiche die Mod-Liste des Hosts mit deiner (unten) und lade dieselben Erweiterungen.",
  connecting="Verbinde mit %s ...",
  host_newgame="Hosten geht nur über den Starter X4 Koop (dort den Spielstand wählen), nicht aus diesem Menü. Dafür X4 beenden und den Starter öffnen.",
+ restart_msg="Deine Welt wird gespeichert. X4 schließt sich gleich und startet als Host mit diesem Spielstand neu - der Code erscheint in einem Fenster.",
  mods_h="Aktive Mods dieses Spiels (%d, Fingerabdruck %s)"),
 33: dict(  # Français
  koop="Coop", host_h="Héberger", host_btn="Héberger une partie coop",
@@ -43,6 +45,7 @@ S = {
  err_mods="Les mods ne correspondent pas. Comparez la liste de l'hôte avec la vôtre (ci-dessous) et chargez les mêmes extensions.",
  connecting="Connexion à %s ...",
  host_newgame="Depuis ce menu, le mod ne peut héberger qu'une NOUVELLE partie. Pour héberger votre sauvegarde : quittez X4 et utilisez le lanceur coop.",
+ restart_msg="Sauvegarde de votre monde. X4 se ferme dans un instant et redémarre en tant qu'hôte avec cette sauvegarde - le code s'affiche dans une fenêtre.",
  mods_h="Mods actifs dans cette partie (%d, empreinte %s)"),
 34: dict(  # Español
  koop="Cooperativo", host_h="Alojar", host_btn="Alojar partida cooperativa",
@@ -56,6 +59,7 @@ S = {
  err_mods="Los mods no coinciden. Compara la lista del anfitrión con la tuya (abajo) y carga las mismas extensiones.",
  connecting="Conectando con %s ...",
  host_newgame="Desde este menú el mod solo puede alojar una partida NUEVA. Para alojar tu partida guardada: cierra X4 y usa el lanzador cooperativo.",
+ restart_msg="Guardando tu mundo. X4 se cerrará en un momento y se reiniciará como anfitrión con esta partida: el código aparecerá en una ventana.",
  mods_h="Mods activos en esta partida (%d, huella %s)"),
 39: dict(  # Italiano
  koop="Co-op", host_h="Ospita", host_btn="Ospita partita co-op",
@@ -69,6 +73,7 @@ S = {
  err_mods="Le mod non corrispondono. Confronta l'elenco dell'host con il tuo (sotto) e carica le stesse estensioni.",
  connecting="Connessione a %s ...",
  host_newgame="Da questo menu la mod può ospitare solo una NUOVA partita. Per ospitare il tuo salvataggio: chiudi X4 e usa il launcher co-op.",
+ restart_msg="Salvataggio del tuo mondo. X4 si chiude tra un attimo e riparte come host con questo salvataggio: il codice appare in una finestra.",
  mods_h="Mod attive in questa partita (%d, impronta %s)"),
 55: dict(  # Português (Brasil)
  koop="Co-op", host_h="Hospedar", host_btn="Hospedar jogo cooperativo",
@@ -82,6 +87,7 @@ S = {
  err_mods="Os mods não são iguais. Compare a lista do anfitrião com a sua (abaixo) e carregue as mesmas extensões.",
  connecting="Conectando a %s ...",
  host_newgame="Neste menu o mod só pode hospedar um jogo NOVO. Para hospedar seu jogo salvo: feche o X4 e use o iniciador cooperativo.",
+ restart_msg="Salvando seu mundo. O X4 fecha em instantes e reinicia como host com este jogo salvo - o código aparece em uma janela.",
  mods_h="Mods ativos neste jogo (%d, impressão digital %s)"),
 48: dict(  # Polski
  koop="Koop", host_h="Hostuj", host_btn="Hostuj grę kooperacyjną",
@@ -95,6 +101,7 @@ S = {
  err_mods="Mody się różnią. Porównaj listę hosta ze swoją (poniżej) i załaduj te same rozszerzenia.",
  connecting="Łączenie z %s ...",
  host_newgame="Z tego menu mod może hostować tylko NOWĄ grę. Aby hostować swój zapis: zamknij X4 i użyj programu startowego koop.",
+ restart_msg="Zapisywanie twojego świata. X4 zamknie się za chwilę i uruchomi ponownie jako host z tym zapisem - kod pojawi się w oknie.",
  mods_h="Aktywne mody w tej grze (%d, odcisk %s)"),
 7: dict(  # Русский
  koop="Кооп", host_h="Хостинг", host_btn="Создать кооперативную игру",
@@ -108,6 +115,7 @@ S = {
  err_mods="Моды не совпадают. Сравните список хоста со своим (ниже) и загрузите те же расширения.",
  connecting="Подключение к %s ...",
  host_newgame="Из этого меню мод может создать только НОВУЮ игру. Чтобы запустить своё сохранение: закройте X4 и используйте кооп-лаунчер.",
+ restart_msg="Сохранение вашего мира. X4 сейчас закроется и перезапустится как хост с этим сохранением - код появится в окне.",
  mods_h="Активные моды в этой игре (%d, отпечаток %s)"),
 90: dict(  # Türkçe
  koop="Koop", host_h="Sunucu ol", host_btn="Koop oyunu barındır",
@@ -121,6 +129,7 @@ S = {
  err_mods="Modlar eşleşmiyor. Sunucunun mod listesini kendi listenizle (aşağıda) karşılaştırın ve aynı uzantıları yükleyin.",
  connecting="%s adresine bağlanılıyor ...",
  host_newgame="Bu menüden mod yalnızca YENİ bir oyun barındırabilir. Kaydınızı barındırmak için: X4'ü kapatın ve koop başlatıcısını kullanın.",
+ restart_msg="Dünyanız kaydediliyor. X4 birazdan kapanıp bu kayıtla ana bilgisayar olarak yeniden başlayacak - kod bir pencerede görünecek.",
  mods_h="Bu oyundaki etkin modlar (%d, parmak izi %s)"),
 81: dict(  # 日本語
  koop="協力プレイ", host_h="ホスト", host_btn="協力プレイをホストする",
@@ -134,6 +143,7 @@ S = {
  err_mods="MOD が一致しません。ホストの MOD 一覧と自分の一覧（下）を比べ、同じ拡張機能を読み込んでください。",
  connecting="%s に接続しています ...",
  host_newgame="このメニューからは新規ゲームしかホストできません。セーブをホストするには、X4 を終了して協力プレイ用ランチャーを使ってください。",
+ restart_msg="ワールドを保存しています。まもなく X4 が終了し、このセーブでホストとして再起動します。コードはウィンドウに表示されます。",
  mods_h="このゲームで有効な MOD（%d 件、フィンガープリント %s）"),
 82: dict(  # 한국어
  koop="협동", host_h="호스트", host_btn="협동 게임 호스트",
@@ -147,6 +157,7 @@ S = {
  err_mods="모드가 일치하지 않습니다. 호스트의 모드 목록과 내 목록(아래)을 비교하고 같은 확장 기능을 불러오세요.",
  connecting="%s에 연결하는 중 ...",
  host_newgame="이 메뉴에서는 새 게임만 호스트할 수 있습니다. 저장 파일을 호스트하려면 X4를 종료하고 협동 실행기를 사용하세요.",
+ restart_msg="월드를 저장하는 중입니다. 잠시 후 X4가 종료되고 이 저장 파일로 호스트로 다시 시작됩니다. 코드는 창에 표시됩니다.",
  mods_h="이 게임의 활성 모드 (%d개, 지문 %s)"),
 86: dict(  # 简体中文
  koop="合作", host_h="主持", host_btn="主持合作游戏",
@@ -160,6 +171,7 @@ S = {
  err_mods="模组不一致。请对比主机的模组列表与你的列表（下方），并加载相同的扩展。",
  connecting="正在连接 %s ...",
  host_newgame="通过此菜单，模组只能主持新游戏。要主持你的存档：请退出 X4 并使用合作启动器。",
+ restart_msg="正在保存你的世界。X4 即将关闭，并以此存档作为主机重新启动，代码会在窗口中显示。",
  mods_h="本游戏中已启用的模组（%d 个，指纹 %s）"),
 88: dict(  # 繁體中文
  koop="合作", host_h="主持", host_btn="主持合作遊戲",
@@ -173,6 +185,7 @@ S = {
  err_mods="模組不一致。請比對主機的模組清單與你的清單（下方），並載入相同的擴充。",
  connecting="正在連線到 %s ...",
  host_newgame="透過此選單，模組只能主持新遊戲。要主持你的存檔：請結束 X4 並使用合作啟動器。",
+ restart_msg="正在儲存你的世界。X4 即將關閉，並以此存檔作為主機重新啟動，代碼會在視窗中顯示。",
  mods_h="本遊戲中已啟用的模組（%d 個，指紋 %s）"),
 }
 
