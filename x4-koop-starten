@@ -4,6 +4,7 @@
 #   x4-koop-starten --wiederherstellen   verschobene Mods zurueckholen (nach einem Absturz)
 # Pfade: X4_DIR (Spielordner) und X4_PROFIL (Ordner mit save/ und content.xml) koennen gesetzt werden.
 set -u
+SAVE=""; SERVER_IP=""; HOST_IP=""; CODE=""
 
 # Per Menue/Doppelklick gestartet (kein Terminal): in einem Terminal neu oeffnen
 GUI=""
@@ -132,9 +133,9 @@ in_zwischenablage() {
 if [ -n "$GUI" ]; then
     # Fenster: Rolle, Spielstandliste, Mods ja/nein
     if [ "$GUI" = kdialog ]; then
-        ROLLE="$(kdialog --title "X4 Koop" --radiolist "Was moechtest du tun?" host "Hosten (du startest die Welt, der andere tritt bei)" on join "Beitreten (mit Code vom Host)" off)" || exit 0
+        ROLLE="$(kdialog --title "X4 Koop" --radiolist "Was moechtest du tun?" play "Spielen (normal starten; im Spiel dann Koop > Hosten)" on host "Hosten (Spielstand jetzt waehlen, dann startet X4 als Host)" off join "Beitreten (mit Code vom Host)" off)" || exit 0
     else
-        ROLLE="$(zenity --list --radiolist --title="X4 Koop" --text="Was moechtest du tun?" --hide-column=2 --print-column=2 --column="" --column="" --column="Auswahl" TRUE host "Hosten (du startest die Welt, der andere tritt bei)" FALSE join "Beitreten (mit Code vom Host)")" || exit 0
+        ROLLE="$(zenity --list --radiolist --title="X4 Koop" --text="Was moechtest du tun?" --hide-column=2 --print-column=2 --column="" --column="" --column="Auswahl" TRUE play "Spielen (normal starten; im Spiel dann Koop > Hosten)" FALSE host "Hosten (Spielstand jetzt waehlen, dann startet X4 als Host)" FALSE join "Beitreten (mit Code vom Host)")" || exit 0
     fi
     if [ "$ROLLE" = join ]; then
         while :; do
@@ -143,19 +144,21 @@ if [ -n "$GUI" ]; then
             zeige "Das ist kein gueltiger Code."
         done
     fi
-    ARGS=()
-    for f in "${DATEIEN[@]}"; do
-        ARGS+=("$(basename "$f" .xml.gz)" "$(basename "$f" .xml.gz)   ($(date -r "$f" '+%d.%m.%Y %H:%M'), $(du -h "$f" | cut -f1))")
-    done
-    TXT="Spielstand waehlen (neuester oben)."; [ "$ROLLE" = join ] && TXT="Denselben Spielstand waehlen wie der Host (Kopie noetig)."
-    if [ "$GUI" = kdialog ]; then
-        RA=(); first=1
-        for ((k=0; k<${#ARGS[@]}; k+=2)); do RA+=("${ARGS[k]}" "${ARGS[k+1]}" "$([ $first = 1 ] && echo on || echo off)"); first=0; done
-        SAVE="$(kdialog --title "X4 Koop" --radiolist "$TXT" "${RA[@]}")" || exit 0
-    else
-        ZA=(); first=1
-        for ((k=0; k<${#ARGS[@]}; k+=2)); do ZA+=("$([ $first = 1 ] && echo TRUE || echo FALSE)" "${ARGS[k]}" "${ARGS[k+1]}"); first=0; done
-        SAVE="$(zenity --list --radiolist --title="X4 Koop" --text="$TXT" --width=560 --height=420 --hide-column=2 --print-column=2 --column="" --column="" --column="Spielstand" "${ZA[@]}")" || exit 0
+    if [ "$ROLLE" != play ]; then
+      ARGS=()
+      for f in "${DATEIEN[@]}"; do
+          ARGS+=("$(basename "$f" .xml.gz)" "$(basename "$f" .xml.gz)   ($(date -r "$f" '+%d.%m.%Y %H:%M'), $(du -h "$f" | cut -f1))")
+      done
+      TXT="Spielstand waehlen (neuester oben)."; [ "$ROLLE" = join ] && TXT="Denselben Spielstand waehlen wie der Host (Kopie noetig)."
+      if [ "$GUI" = kdialog ]; then
+          RA=(); first=1
+          for ((k=0; k<${#ARGS[@]}; k+=2)); do RA+=("${ARGS[k]}" "${ARGS[k+1]}" "$([ $first = 1 ] && echo on || echo off)"); first=0; done
+          SAVE="$(kdialog --title "X4 Koop" --radiolist "$TXT" "${RA[@]}")" || exit 0
+      else
+          ZA=(); first=1
+          for ((k=0; k<${#ARGS[@]}; k+=2)); do ZA+=("$([ $first = 1 ] && echo TRUE || echo FALSE)" "${ARGS[k]}" "${ARGS[k+1]}"); first=0; done
+          SAVE="$(zenity --list --radiolist --title="X4 Koop" --text="$TXT" --width=560 --height=420 --hide-column=2 --print-column=2 --column="" --column="" --column="Spielstand" "${ZA[@]}")" || exit 0
+      fi
     fi
     if [ "$GUI" = kdialog ]; then
         kdialog --title "X4 Koop" --yesno "Ohne Mods starten?\n\nJa = nur Spiel + DLCs (fuer Mitspieler ohne Mods)\nNein = mit allen deinen Mods" --yes-label "Ohne Mods" --no-label "Mit Mods" && M=2 || M=1
@@ -165,8 +168,8 @@ if [ -n "$GUI" ]; then
     ASK_OK=1
 else
     echo "=== X4 Koop starten ==="
-    echo; echo "  1) Hosten"; echo "  2) Beitreten (mit Code)"
-    read -r -p "Wahl [1/2]: " R; ROLLE=host; [ "$R" = 2 ] && ROLLE=join
+    echo; echo "  1) Spielen (im Spiel dann Koop > Hosten)"; echo "  2) Hosten (Spielstand jetzt waehlen)"; echo "  3) Beitreten (mit Code)"
+    read -r -p "Wahl [1/2/3]: " R; ROLLE=play; [ "$R" = 2 ] && ROLLE=host; [ "$R" = 3 ] && ROLLE=join
     if [ "$ROLLE" = join ]; then
         while :; do
             read -r -p "Code vom Host (XXXX-XXXX-XXXX): " CODE
@@ -176,14 +179,16 @@ else
     fi
     echo; echo "Mods:"; echo "  1) mit Mods"; echo "  2) ohne Mods (nur DLCs + Koop-Mod)"
     read -r -p "Wahl [1/2]: " M; M="${M:-1}"
-    echo; echo "Spielstand:"
-    i=1
-    for f in "${DATEIEN[@]}"; do
-        echo "  $i) $(basename "$f" .xml.gz)   ($(date -r "$f" '+%d.%m.%Y %H:%M'), $(du -h "$f" | cut -f1))"; i=$((i+1))
-    done
-    read -r -p "Wahl [1]: " S; S="${S:-1}"
-    [ "$S" -ge 1 ] 2>/dev/null && [ "$S" -le "${#DATEIEN[@]}" ] || { echo "Ungueltig." >&2; exit 1; }
-    SAVE="$(basename "${DATEIEN[$((S-1))]}" .xml.gz)"
+    if [ "$ROLLE" != play ]; then
+      echo; echo "Spielstand:"
+      i=1
+      for f in "${DATEIEN[@]}"; do
+          echo "  $i) $(basename "$f" .xml.gz)   ($(date -r "$f" '+%d.%m.%Y %H:%M'), $(du -h "$f" | cut -f1))"; i=$((i+1))
+      done
+      read -r -p "Wahl [1]: " S; S="${S:-1}"
+      [ "$S" -ge 1 ] 2>/dev/null && [ "$S" -le "${#DATEIEN[@]}" ] || { echo "Ungueltig." >&2; exit 1; }
+      SAVE="$(basename "${DATEIEN[$((S-1))]}" .xml.gz)"
+    fi
 fi
 
 if [ "$ROLLE" = host ]; then
@@ -223,12 +228,16 @@ if [ "$M" = "2" ]; then
 fi
 
 export X4MP_GAME_DIR="$GAME"
-export X4MP_SAVE="$SAVE"
 if [ "$ROLLE" = join ]; then
-    export X4MP_AUTO=client X4MP_SERVER_IP="$SERVER_IP" X4MP_NO_SYNC=1
+    export X4MP_SAVE="$SAVE" X4MP_AUTO=client X4MP_SERVER_IP="$SERVER_IP" X4MP_NO_SYNC=1
     echo ">> Starte als Mitspieler: $SERVER_IP, Spielstand $SAVE"
-else
-    export X4MP_AUTO=host X4MP_HOST_IP="$HOST_IP"
+elif [ "$ROLLE" = host ]; then
+    export X4MP_SAVE="$SAVE" X4MP_AUTO=host X4MP_HOST_IP="$HOST_IP"
     echo ">> Starte als Host mit Spielstand $SAVE (Adresse $HOST_IP)"
+else
+    # Spielen: normal starten. Der Mod bekommt "koop_start" als Spielstand vorgemerkt; drueckt man im Spiel
+    # Koop > Hosten, speichert das Menue die Welt unter diesem Namen und der Mod laedt sie als Host.
+    export X4MP_AUTO=menu X4MP_SAVE=koop_start X4MP_HOST_IP="$(eigene_adresse)"
+    echo ">> Starte normal (Hosten im Spiel: Esc > Koop)"
 fi
 bash "$RUN"
