@@ -2,10 +2,18 @@ name: Windows-Installer
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release-Tag, an das die Setup.exe angehaengt werden soll (leer = nur bauen und testen)"
+        required: false
+        default: ""
   push:
     tags: ["v*"]
   release:
     types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   setup:
@@ -47,8 +55,9 @@ jobs:
           path: dist/X4-Koop-Setup.exe
 
       - name: An Release anhaengen
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/X4-Koop-Setup.exe --clobber
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$env:TAG" dist/X4-Koop-Setup.exe --clobber
