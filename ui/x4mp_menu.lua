@@ -123,7 +123,7 @@ local TR = {
     err_code = "Invalid code. Format: XXXX-XXXX-XXXX",
     err_mods = "The mods do not match. Compare the host's mod list with yours (below) and load the same extensions.",
     connecting = "Connecting to %s ...",
-    host_newgame = "From this menu the mod can only host a NEW game. To host your save: quit X4 and use the co-op launcher.",
+    host_newgame = "Hosting works only through the "X4 Koop" launcher (pick your save there), not from this menu. Quit X4 and open the launcher.",
     mods_h = "Active mods in this game (%d, fingerprint %s)",
   },
   [49] = {
@@ -142,7 +142,7 @@ local TR = {
     err_code = "Ungültiger Code. Format: XXXX-XXXX-XXXX",
     err_mods = "Die Mods sind nicht gleich. Vergleiche die Mod-Liste des Hosts mit deiner (unten) und lade dieselben Erweiterungen.",
     connecting = "Verbinde mit %s ...",
-    host_newgame = "Aus dem Menü hostet der Mod nur ein NEUES Spiel. Zum Hosten deines Spielstands: X4 beenden und das Koop-Startskript benutzen.",
+    host_newgame = "Hosten geht nur über den Starter „X4 Koop“ (dort den Spielstand wählen), nicht aus diesem Menü. Dafür X4 beenden und den Starter öffnen.",
     mods_h = "Aktive Mods dieses Spiels (%d, Fingerabdruck %s)",
   },
   [33] = {
@@ -556,7 +556,7 @@ local function show_koop_inner()
     if env("X4MP_AUTO") == "host" then
         text_row(T("already", tostring(env("X4MP_SAVE") or "?")))
     else
-        button_row(T("host_btn"), on_host)
+        text_row(T("host_newgame"))
     end
     if K.hostMsg then text_row(K.hostMsg, config.warningTextProperties) end
     text_row(T("vpn_hint"))
