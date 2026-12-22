@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Passt scripts/x4mp_run.sh des X4MP-Mods an (idempotent):
  - Startart "menu" (Hauptmenue statt Auto-Host/Join)
- - eigene Adresse fuer den Koop-Code (Tailscale, sonst Heimnetz)
+ - eigene Adresse fuer den Koop-Code (Tailscale, sonst Heimnetz (auch per WireGuard der Fritzbox))
  - schreibt Startart/Spielstand/Adresse in die Menue-Datei (X4s Lua darf keine Umgebungsvariablen lesen)
  - entfernt feste AMD-Grafikeinstellung, -nosound/-noinput und die falsche Steam-ID
 """
