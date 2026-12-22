@@ -2,7 +2,13 @@
 # Installiert den X4MP-Mod (Neresco) + Koop-Lobby-Menue + Startskript (Linux).
 #   X4_DIR="/pfad/zu/X4 Foundations" ./install.sh
 set -eu
-HIER="$(cd "$(dirname "$0")" && pwd)"
+HIER="$(cd "$(dirname "$0")" 2>/dev/null && pwd || echo /)"
+# Per "curl | bash" gestartet: eigene Dateien erst holen
+if [ ! -f "$HIER/ui/x4mp_menu.lua" ]; then
+    command -v git >/dev/null || { echo "git wird gebraucht." >&2; exit 1; }
+    HIER="$(mktemp -d)"
+    git clone -q --depth 1 https://github.com/LucyWolf/x4-koop-lobby.git "$HIER"
+fi
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}/x4-koop-lobby"
 MOD_REPO="https://github.com/Neresco/X4Multiplayer_Mod.git"
 
@@ -32,7 +38,7 @@ cp "$HIER/ui/x4mp_menu.lua" "$GAME/extensions/x4mp/ui/x4mp_menu.lua"
 echo ">> Koop-Menue eingebaut"
 python3 "$HIER/tools/patch_run.py" "$DATA/x4mp-release/scripts/x4mp_run.sh"
 
-mkdir -p "$HOME/.local/bin"
+mkdir -p "$HOME/.local/bin" "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 cp "$HIER/x4-koop-starten" "$HOME/.local/bin/x4-koop-starten"
 chmod +x "$HOME/.local/bin/x4-koop-starten"
 echo ">> Starter: x4-koop-starten  (liegt in ~/.local/bin)"
@@ -41,7 +47,8 @@ PROFIL="$(ls -d "$HOME"/.config/EgoSoft/X4/*/save 2>/dev/null | head -1 | xargs 
 echo
 echo "NOCH ZU TUN: In X4 muss der geschuetzte UI-Modus aus sein, sonst laedt der Mod nicht."
 if [ -n "$PROFIL" ] && [ ! -e "$PROFIL/config.xml" ]; then
-    read -r -p "Soll ich dafuer $PROFIL/config.xml mit <uisafemode>false</uisafemode> anlegen? [j/N] " J
+    read -r -p "Soll ich dafuer $PROFIL/config.xml mit <uisafemode>false</uisafemode> anlegen? [J/n] " J </dev/tty || J=j
+    J="${J:-j}"
     case "$J" in j|J|ja|Ja)
         printf '<?xml version="1.0" encoding="UTF-8"?>\n<root>\n  <uisafemode>false</uisafemode>\n</root>\n' > "$PROFIL/config.xml"
         echo ">> config.xml angelegt." ;;
@@ -49,4 +56,12 @@ if [ -n "$PROFIL" ] && [ ! -e "$PROFIL/config.xml" ]; then
 else
     echo "   config.xml existiert schon oder Profil nicht gefunden: Zeile <uisafemode>false</uisafemode> vor </root> eintragen."
 fi
-echo "Fertig. Start: x4-koop-starten"
+cat > "${XDG_DATA_HOME:-$HOME/.local/share}/applications/x4-koop.desktop" <<D
+[Desktop Entry]
+Type=Application
+Name=X4 Koop
+Exec=$HOME/.local/bin/x4-koop-starten
+Terminal=true
+Categories=Game;
+D
+echo "Fertig. Start: Menüeintrag 'X4 Koop' oder x4-koop-starten"
