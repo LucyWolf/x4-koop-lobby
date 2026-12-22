@@ -64,7 +64,10 @@ static void w_setenv(const char *k, const char *v)
 #  define SEP "/"
 #endif
 
-#define FIRST_WINDOW 120 /* Sekunden: Initialisierungen danach sind keine Startphase mehr */
+/* Beim Start initialisiert x4native zweimal kurz hintereinander (unter 2 s). Das Laden der
+ * Welt löst keine weitere Initialisierung aus; die nächste kommt erst mit "Zurück zum
+ * Hauptmenü" - frühestens nach dem Laden (20 s und mehr). */
+#define FIRST_WINDOW 15
 
 static char g_log[1024];
 

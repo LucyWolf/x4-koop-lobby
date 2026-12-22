@@ -80,8 +80,8 @@ Deutsch und Englisch sind von Hand geschrieben, **alle anderen sind maschinell �
 
 - X4MP liest seine Einstellungen nur per `getenv()` in seinem `x4native_init`. `x4koop` (Quelltext in `x4koop/native/x4koop.c`,
   gebaut mit `tools/build_x4koop.sh`) hat bei x4native die kleinere Priorität (10 statt 50) und setzt die Werte vorher im
-  laufenden Prozess. Unter Windows geschieht das in der UCRT, aus der `x4mp.dll` liest. Initialisierungen mehr als 2 Minuten
-  nach dem Start (Hauptmenü) schalten das Auto-Hosten ab.
+  laufenden Prozess. Unter Windows geschieht das in der UCRT, aus der `x4mp.dll` liest. Nur die ersten Initialisierungen
+  (die ersten 15 Sekunden) hosten; die nächste kommt erst mit „Zurück zum Hauptmenü“ und schaltet das Auto-Hosten ab.
 - X4s Lua darf keine Umgebungsvariablen lesen (`os` und `ffi.getenv` sind gesperrt). Das Startskript schreibt deshalb
   Startart, Spielstand und Adresse als Zeile `local __ENV = { … } -- ENVLINE` direkt in `x4mp_menu.lua`.
 - Der Code besteht aus der IPv4-Adresse (4 Byte), einem Zufallswert und einem 16-Bit-Fingerabdruck der aktiven
