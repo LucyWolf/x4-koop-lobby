@@ -98,6 +98,7 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Fil
 var
   GamePage: TInputDirWizardPage;
   UiSafe: Boolean;
+  Found: Boolean;
 
 function Candidate(const P: String): Boolean;
 begin
@@ -132,12 +133,21 @@ begin
   P := ExpandConstant('{param:GAMEDIR|}');
   if P = '' then P := FindGame;
   GamePage.Values[0] := P;
+  Found := Candidate(P);
   UiSafe := True;
+end;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  // X4 gefunden: keine Ordnerfrage, weniger Klicks
+  Result := Found and (PageID = GamePage.ID);
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
+  if Found and (CurPageID = wpWelcome) then
+    UiSafe := SuppressibleMsgBox(CustomMessage('UiSafeAsk'), mbConfirmation, MB_YESNO, IDYES) = IDYES;
   if CurPageID = GamePage.ID then
   begin
     if not Candidate(GamePage.Values[0]) then
