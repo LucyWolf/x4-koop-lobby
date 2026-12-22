@@ -125,6 +125,7 @@ local TR = {
     connecting = "Connecting to %s ...",
     host_newgame = "Hosting and joining work only through the X4 Koop launcher (pick your save there), not from this menu. This page shows the code and the mod list.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Active mods in this game (%d, fingerprint %s)",
   },
   [49] = {
@@ -145,6 +146,7 @@ local TR = {
     connecting = "Verbinde mit %s ...",
     host_newgame = "Hosten und Beitreten gehen nur über den Starter X4 Koop (dort den Spielstand wählen), nicht aus diesem Menü. Hier siehst du Code und Mod-Liste.",
     restart_msg = "Deine Welt wird gespeichert. Nach etwa 10 Sekunden lädt X4 sie als Host neu (Ladebildschirm) - dein Code steht unten.",
+    join_hint = "Zum Beitreten: Den Spielstand des Hosts vorher als koop_start.xml.gz in deinen Speicherordner legen. Hosten geht nur im laufenden Spiel.",
     mods_h = "Aktive Mods dieses Spiels (%d, Fingerabdruck %s)",
   },
   [33] = {
@@ -165,6 +167,7 @@ local TR = {
     connecting = "Connexion à %s ...",
     host_newgame = "Depuis ce menu, le mod ne peut héberger qu'une NOUVELLE partie. Pour héberger votre sauvegarde : quittez X4 et utilisez le lanceur coop.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Mods actifs dans cette partie (%d, empreinte %s)",
   },
   [34] = {
@@ -185,6 +188,7 @@ local TR = {
     connecting = "Conectando con %s ...",
     host_newgame = "Desde este menú el mod solo puede alojar una partida NUEVA. Para alojar tu partida guardada: cierra X4 y usa el lanzador cooperativo.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Mods activos en esta partida (%d, huella %s)",
   },
   [39] = {
@@ -205,6 +209,7 @@ local TR = {
     connecting = "Connessione a %s ...",
     host_newgame = "Da questo menu la mod può ospitare solo una NUOVA partita. Per ospitare il tuo salvataggio: chiudi X4 e usa il launcher co-op.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Mod attive in questa partita (%d, impronta %s)",
   },
   [55] = {
@@ -225,6 +230,7 @@ local TR = {
     connecting = "Conectando a %s ...",
     host_newgame = "Neste menu o mod só pode hospedar um jogo NOVO. Para hospedar seu jogo salvo: feche o X4 e use o iniciador cooperativo.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Mods ativos neste jogo (%d, impressão digital %s)",
   },
   [48] = {
@@ -245,6 +251,7 @@ local TR = {
     connecting = "Łączenie z %s ...",
     host_newgame = "Z tego menu mod może hostować tylko NOWĄ grę. Aby hostować swój zapis: zamknij X4 i użyj programu startowego koop.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Aktywne mody w tej grze (%d, odcisk %s)",
   },
   [7] = {
@@ -265,6 +272,7 @@ local TR = {
     connecting = "Подключение к %s ...",
     host_newgame = "Из этого меню мод может создать только НОВУЮ игру. Чтобы запустить своё сохранение: закройте X4 и используйте кооп-лаунчер.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Активные моды в этой игре (%d, отпечаток %s)",
   },
   [90] = {
@@ -285,6 +293,7 @@ local TR = {
     connecting = "%s adresine bağlanılıyor ...",
     host_newgame = "Bu menüden mod yalnızca YENİ bir oyun barındırabilir. Kaydınızı barındırmak için: X4'ü kapatın ve koop başlatıcısını kullanın.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "Bu oyundaki etkin modlar (%d, parmak izi %s)",
   },
   [81] = {
@@ -305,6 +314,7 @@ local TR = {
     connecting = "%s に接続しています ...",
     host_newgame = "このメニューからは新規ゲームしかホストできません。セーブをホストするには、X4 を終了して協力プレイ用ランチャーを使ってください。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "このゲームで有効な MOD（%d 件、フィンガープリント %s）",
   },
   [82] = {
@@ -325,6 +335,7 @@ local TR = {
     connecting = "%s에 연결하는 중 ...",
     host_newgame = "이 메뉴에서는 새 게임만 호스트할 수 있습니다. 저장 파일을 호스트하려면 X4를 종료하고 협동 실행기를 사용하세요.",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "이 게임의 활성 모드 (%d개, 지문 %s)",
   },
   [86] = {
@@ -345,6 +356,7 @@ local TR = {
     connecting = "正在连接 %s ...",
     host_newgame = "通过此菜单，模组只能主持新游戏。要主持你的存档：请退出 X4 并使用合作启动器。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "本游戏中已启用的模组（%d 个，指纹 %s）",
   },
   [88] = {
@@ -365,6 +377,7 @@ local TR = {
     connecting = "正在連線到 %s ...",
     host_newgame = "透過此選單，模組只能主持新遊戲。要主持你的存檔：請結束 X4 並使用合作啟動器。",
     restart_msg = "Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+    join_hint = "To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
     mods_h = "本遊戲中已啟用的模組（%d 個，指紋 %s）",
   },
 }
@@ -573,24 +586,39 @@ local function show_koop_inner()
     if K.code == nil and env("X4MP_AUTO") == "host" then
         K.code = make_code() or false
     end
-    header_row(T("host_h"))
-    if env("X4MP_AUTO") == "host" then
-        text_row(T("already", tostring(env("X4MP_SAVE") or "?")))
-    elseif env("X4MP_SAVE") == "koop_start" then
-        button_row(T("host_btn"), on_host)
+    if menu.isStartmenu then
+        header_row(T("join_h"))
+        text_row(T("join_hint"))
+        text_row(T("vpn_hint"))
+        local er = ftable:addRow(true, {})
+        er[2]:setColSpan(4):createEditBox({ height = config.standardTextHeight, description = T("code_desc") }):setText(K.joinText or "", { x = Helper.standardTextOffsetx })
+        er[2].handlers.onTextChanged = function(_, text) K.joinText = text end
+        er[2].handlers.onEditBoxDeactivated = function(_, text) K.joinText = text end
+        button_row(T("join_btn"), on_join)
+        if K.joinMsg then
+            text_row(K.joinMsg, K.joinOk and config.standardTextProperties or config.warningTextProperties)
+        end
     else
-        text_row(T("host_newgame"))
-    end
-    if K.hostMsg then text_row(K.hostMsg, config.warningTextProperties) end
-    text_row(T("vpn_hint"))
-    if env("X4MP_AUTO") == "host" then
-        text_row(T("server_on"), config.standardTextProperties)
-    end
-    if K.code then
-        text_row(T("code_label") .. "  " .. K.code, config.headerTextProperties)
-        text_row(T("code_note"))
-    elseif K.code == false then
-        text_row(T("no_addr"), config.warningTextProperties)
+        header_row(T("host_h"))
+        if env("X4MP_AUTO") == "host" then
+            text_row(T("already", tostring(env("X4MP_SAVE") or "?")))
+        elseif env("X4MP_SAVE") == "koop_start" then
+            button_row(T("host_btn"), on_host)
+        else
+            text_row(T("host_newgame"))
+        end
+        if K.hostMsg then text_row(K.hostMsg, config.warningTextProperties) end
+        text_row(T("vpn_hint"))
+        if env("X4MP_AUTO") == "host" then
+            text_row(T("server_on"), config.standardTextProperties)
+        end
+        if K.code then
+            text_row(T("code_label") .. "  " .. K.code, config.headerTextProperties)
+            text_row(T("code_note"))
+        elseif K.code == false then
+            text_row(T("no_addr"), config.warningTextProperties)
+        end
+
     end
 
     local mods = mods_list()
@@ -662,8 +690,7 @@ local function install()
         end
     end
     -- Nur im laufenden Spiel (Esc-Menue), nicht im Titelbild: dort kann man nichts hosten/beitreten.
-    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop",
-        display = function() return not menu.isStartmenu end })
+    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop" })
 
     -- Wrap submenuHandler to intercept our custom submenu.
     local orig_handler = menu.submenuHandler

@@ -18,6 +18,7 @@ S = {
  connecting="Connecting to %s ...",
  host_newgame="Hosting and joining work only through the X4 Koop launcher (pick your save there), not from this menu. This page shows the code and the mod list.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Active mods in this game (%d, fingerprint %s)"),
 49: dict(  # Deutsch
  koop="Koop", host_h="Hosten", host_btn="Koop-Spiel hosten",
@@ -32,6 +33,7 @@ S = {
  connecting="Verbinde mit %s ...",
  host_newgame="Hosten und Beitreten gehen nur über den Starter X4 Koop (dort den Spielstand wählen), nicht aus diesem Menü. Hier siehst du Code und Mod-Liste.",
  restart_msg="Deine Welt wird gespeichert. Nach etwa 10 Sekunden lädt X4 sie als Host neu (Ladebildschirm) - dein Code steht unten.",
+ join_hint="Zum Beitreten: Den Spielstand des Hosts vorher als koop_start.xml.gz in deinen Speicherordner legen. Hosten geht nur im laufenden Spiel.",
  mods_h="Aktive Mods dieses Spiels (%d, Fingerabdruck %s)"),
 33: dict(  # Français
  koop="Coop", host_h="Héberger", host_btn="Héberger une partie coop",
@@ -46,6 +48,7 @@ S = {
  connecting="Connexion à %s ...",
  host_newgame="Depuis ce menu, le mod ne peut héberger qu'une NOUVELLE partie. Pour héberger votre sauvegarde : quittez X4 et utilisez le lanceur coop.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Mods actifs dans cette partie (%d, empreinte %s)"),
 34: dict(  # Español
  koop="Cooperativo", host_h="Alojar", host_btn="Alojar partida cooperativa",
@@ -60,6 +63,7 @@ S = {
  connecting="Conectando con %s ...",
  host_newgame="Desde este menú el mod solo puede alojar una partida NUEVA. Para alojar tu partida guardada: cierra X4 y usa el lanzador cooperativo.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Mods activos en esta partida (%d, huella %s)"),
 39: dict(  # Italiano
  koop="Co-op", host_h="Ospita", host_btn="Ospita partita co-op",
@@ -74,6 +78,7 @@ S = {
  connecting="Connessione a %s ...",
  host_newgame="Da questo menu la mod può ospitare solo una NUOVA partita. Per ospitare il tuo salvataggio: chiudi X4 e usa il launcher co-op.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Mod attive in questa partita (%d, impronta %s)"),
 55: dict(  # Português (Brasil)
  koop="Co-op", host_h="Hospedar", host_btn="Hospedar jogo cooperativo",
@@ -88,6 +93,7 @@ S = {
  connecting="Conectando a %s ...",
  host_newgame="Neste menu o mod só pode hospedar um jogo NOVO. Para hospedar seu jogo salvo: feche o X4 e use o iniciador cooperativo.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Mods ativos neste jogo (%d, impressão digital %s)"),
 48: dict(  # Polski
  koop="Koop", host_h="Hostuj", host_btn="Hostuj grę kooperacyjną",
@@ -102,6 +108,7 @@ S = {
  connecting="Łączenie z %s ...",
  host_newgame="Z tego menu mod może hostować tylko NOWĄ grę. Aby hostować swój zapis: zamknij X4 i użyj programu startowego koop.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Aktywne mody w tej grze (%d, odcisk %s)"),
 7: dict(  # Русский
  koop="Кооп", host_h="Хостинг", host_btn="Создать кооперативную игру",
@@ -116,6 +123,7 @@ S = {
  connecting="Подключение к %s ...",
  host_newgame="Из этого меню мод может создать только НОВУЮ игру. Чтобы запустить своё сохранение: закройте X4 и используйте кооп-лаунчер.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Активные моды в этой игре (%d, отпечаток %s)"),
 90: dict(  # Türkçe
  koop="Koop", host_h="Sunucu ol", host_btn="Koop oyunu barındır",
@@ -130,6 +138,7 @@ S = {
  connecting="%s adresine bağlanılıyor ...",
  host_newgame="Bu menüden mod yalnızca YENİ bir oyun barındırabilir. Kaydınızı barındırmak için: X4'ü kapatın ve koop başlatıcısını kullanın.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="Bu oyundaki etkin modlar (%d, parmak izi %s)"),
 81: dict(  # 日本語
  koop="協力プレイ", host_h="ホスト", host_btn="協力プレイをホストする",
@@ -144,6 +153,7 @@ S = {
  connecting="%s に接続しています ...",
  host_newgame="このメニューからは新規ゲームしかホストできません。セーブをホストするには、X4 を終了して協力プレイ用ランチャーを使ってください。",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="このゲームで有効な MOD（%d 件、フィンガープリント %s）"),
 82: dict(  # 한국어
  koop="협동", host_h="호스트", host_btn="협동 게임 호스트",
@@ -158,6 +168,7 @@ S = {
  connecting="%s에 연결하는 중 ...",
  host_newgame="이 메뉴에서는 새 게임만 호스트할 수 있습니다. 저장 파일을 호스트하려면 X4를 종료하고 협동 실행기를 사용하세요.",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="이 게임의 활성 모드 (%d개, 지문 %s)"),
 86: dict(  # 简体中文
  koop="合作", host_h="主持", host_btn="主持合作游戏",
@@ -172,6 +183,7 @@ S = {
  connecting="正在连接 %s ...",
  host_newgame="通过此菜单，模组只能主持新游戏。要主持你的存档：请退出 X4 并使用合作启动器。",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="本游戏中已启用的模组（%d 个，指纹 %s）"),
 88: dict(  # 繁體中文
  koop="合作", host_h="主持", host_btn="主持合作遊戲",
@@ -186,6 +198,7 @@ S = {
  connecting="正在連線到 %s ...",
  host_newgame="透過此選單，模組只能主持新遊戲。要主持你的存檔：請結束 X4 並使用合作啟動器。",
  restart_msg="Saving your world. After about 10 seconds X4 reloads it as host (loading screen) - your code is shown below.",
+ join_hint="To join: put the host's save as koop_start.xml.gz into your save folder first. Hosting works only inside a running game.",
  mods_h="本遊戲中已啟用的模組（%d 個，指紋 %s）"),
 }
 
