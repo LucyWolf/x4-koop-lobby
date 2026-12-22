@@ -120,7 +120,8 @@ frage_text() {   # $1 Titel/Frage, $2 Vorgabe
     else read -r -p "$1 [$2]: " _t; echo "${_t:-$2}"; fi
 }
 zeige() {
-    if [ "$GUI" = kdialog ]; then kdialog --title "X4 Koop" --msgbox "$1"
+    if [ -z "$GUI" ] && [ -n "${FENSTER:-}" ] || { [ -z "$GUI" ] && python3 -c "import tkinter" 2>/dev/null && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; }; then python3 -c "import sys,tkinter as tk; from tkinter import messagebox as m; r=tk.Tk(); r.withdraw(); m.showinfo('X4 Koop', sys.argv[1].replace(chr(92)+'n', chr(10)))" "$1"
+    elif [ "$GUI" = kdialog ]; then kdialog --title "X4 Koop" --msgbox "$1"
     elif [ "$GUI" = zenity ]; then zenity --info --title="X4 Koop" --text="$1" --width=420
     else printf '%b\n' "$1"; fi
 }
@@ -130,7 +131,83 @@ in_zwischenablage() {
     elif command -v xsel >/dev/null 2>&1; then printf '%s' "$1" | xsel -ib; fi
 }
 
-if [ -n "$GUI" ]; then
+# --- Fenster (tkinter): Rolle, Code/Adresse, Spielstandliste, Mods ---
+fenster() {
+    python3 - "$SAVES" "$(eigene_adresse)" <<'P'
+import sys, os, re, time, tkinter as tk
+from tkinter import ttk, messagebox
+saves, addr = sys.argv[1], sys.argv[2]
+B = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+def ip_aus_code(c):
+    t = re.sub(r"[^A-Z0-9]", "", c.upper())
+    if len(t) != 12 or any(x not in B for x in t): return None
+    bits = "".join(f"{B.index(x):05b}" for x in t)
+    return ".".join(str(int(bits[i*8:i*8+8], 2)) for i in range(4))
+files = sorted((f for f in os.listdir(saves) if f.endswith(".xml.gz")), key=lambda f: -os.path.getmtime(os.path.join(saves, f)))
+root = tk.Tk(); root.title("X4 Koop"); root.geometry("620x560")
+res = {}
+role = tk.StringVar(value="play"); mods = tk.BooleanVar(value=False)
+f = ttk.Frame(root, padding=14); f.pack(fill="both", expand=True)
+ttk.Label(f, text="Was moechtest du tun?", font=("", 11, "bold")).pack(anchor="w")
+for v, t in (("play", "Spielen - normal starten, im Spiel dann Esc > Koop > Hosten"),
+             ("host", "Hosten - Spielstand waehlen, X4 startet als Host"),
+             ("join", "Beitreten - Code vom Host eingeben")):
+    ttk.Radiobutton(f, text=t, value=v, variable=role, command=lambda: umschalten()).pack(anchor="w", pady=2)
+opt = ttk.Frame(f); opt.pack(fill="x", pady=(10, 4))
+l_code = ttk.Label(opt, text="Code vom Host (XXXX-XXXX-XXXX):"); e_code = ttk.Entry(opt, width=28)
+l_addr = ttk.Label(opt, text="Meine Adresse fuer den Code (VPN-Adresse, falls vorhanden):"); e_addr = ttk.Entry(opt, width=28); e_addr.insert(0, addr)
+l_save = ttk.Label(f, text="Spielstand (neuester oben):")
+box = ttk.Frame(f)
+tv = ttk.Treeview(box, columns=("n", "d", "g"), show="headings", height=10, selectmode="browse")
+for c, t, w in (("n", "Name", 260), ("d", "Geaendert", 170), ("g", "Groesse", 90)):
+    tv.heading(c, text=t); tv.column(c, width=w)
+for fn in files:
+    p = os.path.join(saves, fn)
+    tv.insert("", "end", iid=fn[:-7], values=(fn[:-7], time.strftime("%d.%m.%Y %H:%M", time.localtime(os.path.getmtime(p))), "%.1f MB" % (os.path.getsize(p)/1048576)))
+sb = ttk.Scrollbar(box, command=tv.yview); tv.configure(yscrollcommand=sb.set)
+tv.pack(side="left", fill="both", expand=True); sb.pack(side="right", fill="y")
+if files: tv.selection_set(files[0][:-7])
+cb = ttk.Checkbutton(f, text="Ohne Mods starten (nur Spiel + DLCs; sinnvoll, wenn der Mitspieler keine Mods hat)", variable=mods)
+def umschalten():
+    for w in (l_code, e_code, l_addr, e_addr, l_save, box): w.pack_forget()
+    r = role.get()
+    if r == "join": l_code.pack(anchor="w"); e_code.pack(anchor="w")
+    if r == "host": l_addr.pack(anchor="w"); e_addr.pack(anchor="w")
+    if r != "play": l_save.pack(anchor="w", pady=(8, 2), before=cb); box.pack(fill="both", expand=True, before=cb)
+umschalten_late = umschalten
+cb.pack(anchor="w", pady=8)
+bf = ttk.Frame(f); bf.pack(side="bottom", fill="x")
+def start():
+    r = role.get()
+    if r != "play" and not tv.selection(): return messagebox.showerror("X4 Koop", "Bitte einen Spielstand waehlen.")
+    if r == "join":
+        ip = ip_aus_code(e_code.get())
+        if not ip: return messagebox.showerror("X4 Koop", "Das ist kein gueltiger Code.")
+        res["SERVER_IP"] = ip
+    if r == "host":
+        a = e_addr.get().strip()
+        if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", a): return messagebox.showerror("X4 Koop", "Keine gueltige Adresse.")
+        res["HOST_IP"] = a
+    res["ROLLE"] = r; res["M"] = "2" if mods.get() else "1"
+    res["SAVE"] = tv.selection()[0] if r != "play" else ""
+    root.destroy()
+ttk.Button(bf, text="Abbrechen", command=root.destroy).pack(side="right", padx=(6, 0))
+ttk.Button(bf, text="Starten", command=start).pack(side="right")
+umschalten()
+root.mainloop()
+if not res: sys.exit(1)
+for k, v in res.items(): print(f"{k}='{v}'")
+P
+}
+
+FENSTER=""
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && python3 -c "import tkinter" 2>/dev/null; then FENSTER=1; fi
+
+if [ -n "$FENSTER" ]; then
+    ERG="$(fenster)" || exit 0
+    eval "$ERG"
+    ASK_OK=1
+elif [ -n "$GUI" ]; then
     # Fenster: Rolle, Spielstandliste, Mods ja/nein
     if [ "$GUI" = kdialog ]; then
         ROLLE="$(kdialog --title "X4 Koop" --radiolist "Was moechtest du tun?" play "Spielen (normal starten; im Spiel dann Koop > Hosten)" on host "Hosten (Spielstand jetzt waehlen, dann startet X4 als Host)" off join "Beitreten (mit Code vom Host)" off)" || exit 0
@@ -192,13 +269,13 @@ else
 fi
 
 if [ "$ROLLE" = host ]; then
-    HOST_IP="$(frage_text "Deine Adresse fuer den Code (VPN-Adresse, falls vorhanden):" "$(eigene_adresse)")" || exit 0
+    [ -n "$HOST_IP" ] || HOST_IP="$(frage_text "Deine Adresse fuer den Code (VPN-Adresse, falls vorhanden):" "$(eigene_adresse)")" || exit 0
     [[ "$HOST_IP" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || { zeige "Keine gueltige Adresse."; exit 1; }
     CODE="$(code_aus_ip "$HOST_IP")"
     in_zwischenablage "$CODE"
     zeige "Dein Code:\n\n$CODE\n\n(liegt in der Zwischenablage)\n\nGib ihn dem Mitspieler. Er gilt, solange dein Spiel laeuft. Nach OK startet X4."
 fi
-[ -n "$GUI" ] && exec > "$HOME/x4-koop-start.log" 2>&1
+[ -n "$GUI$FENSTER" ] && exec > "$HOME/x4-koop-start.log" 2>&1
 
 if [ "$M" = "2" ]; then
     if [ -n "$SAVE" ]; then
