@@ -8,15 +8,14 @@ Mod bei jedem Einrichten frisch von seiner GitHub-Seite. Alle Rechte am Mod lieg
 
 ## Was dazukommt
 
-- Den Starter **„X4 Koop"** (Linux: Startmenü-Eintrag, Windows: Verknüpfung) mit einem Fenster:
-  - **Hosten:** Spielstand aus der Liste wählen (der neueste ist vorgewählt), X4 lädt genau diesen Spielstand und geht als Host online.
-    Der **Code** (`XXXX-XXXX-XXXX`) erscheint vorher in einem Fenster und liegt in der Zwischenablage. Geht der Host ins Titelbild,
-    startet der Starter X4 ohne Hosten neu (sonst würde der Mod ein neues Spiel beginnen).
-  - **Beitreten:** Code eingeben und **denselben Spielstand** wählen (Datei vom Host kopieren).
-  - **Normal spielen:** ohne Koop.
-- Im Spiel (Esc → Koop): Code, Serverstatus und Mod-Liste; mit „Normal spielen" gestartet auch ein Knopf **Koop-Spiel hosten**
-  (speichert die Welt als `koop_start` und lässt den Mod sie laden). Im Titelbild gibt es dort **Beitreten** mit Code
-  (der Spielstand muss dafür als `koop_start.xml.gz` vorliegen).
+- Der Starter **„X4 Koop"** (Linux: Startmenü-Eintrag, Windows: Verknüpfung) startet X4 **ganz normal**, ohne Fragen.
+  Alles Weitere passiert im Spiel unter Optionen → **Koop**:
+  - **Im Titelbild: Beitreten** mit Code (der Spielstand des Hosts muss als `koop_start.xml.gz` im Speicherordner liegen).
+  - **Im Spiel: Koop-Spiel hosten.** Das Menü speichert die Welt als `koop_start`, der Mod lädt sie und hostet; der Code steht im Menü.
+  - Dazu Serverstatus und Mod-Liste als Information.
+- **„X4 Koop (Auswahl)"**: Fenster mit Spielstandliste. **Hosten** lädt gleich einen gewählten Spielstand, **Beitreten** mit Code und gleichem
+  Spielstand. Ohne Mods: Die Mods werden für die Sitzung beiseitegelegt und danach samt `content.xml` zurückgeholt.
+- Steam: Als Startoption `~/.local/bin/x4-koop-starten %command%` eintragen, dann startet „Spielen" in Steam den Starter.
 - Anpassungen am Startskript des Mods: AMD-Grafiktreiber nicht mehr fest vorgegeben, Ton und Eingabe nicht mehr abgeschaltet,
   richtige Steam-ID, Startart „Hauptmenü".
 

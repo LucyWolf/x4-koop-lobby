@@ -205,6 +205,11 @@ P
 }
 
 QUICK=""
+if [ "${1:-}" != "--auswahl" ]; then
+    # Standard (auch wenn Steam den Starter aufruft): ganz normal starten, alles weitere im Spiel:
+    # Titelbild > Optionen > Koop = Beitreten, im Spiel > Optionen > Koop = Hosten.
+    QUICK=1; ROLLE=play; M=1
+fi
 if [ -z "$QUICK" ]; then
 
 FENSTER=""
