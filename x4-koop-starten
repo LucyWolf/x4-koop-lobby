@@ -1,6 +1,6 @@
 #!/bin/bash
-# Startet X4 mit dem Koop-Mod: Mods mit/ohne, Spielstand waehlen.
-#   x4-koop-starten                      interaktiv
+# Startet X4 mit dem Koop-Mod: Hosten, Beitreten (Code) oder normal spielen; Spielstand waehlen, Mods mit/ohne.
+#   x4-koop-starten                      Fenster
 #   x4-koop-starten --wiederherstellen   verschobene Mods zurueckholen (nach einem Absturz)
 # Pfade: X4_DIR (Spielordner) und X4_PROFIL (Ordner mit save/ und content.xml) koennen gesetzt werden.
 set -u
@@ -48,6 +48,8 @@ if [ ! -f "$RUN" ]; then
     curl -fsSL https://raw.githubusercontent.com/LucyWolf/x4-koop-lobby/master/install.sh | bash || exit 1
 fi
 [ -f "$RUN" ] || { echo "Mod nicht installiert ($RUN fehlt)." >&2; exit 1; }
+# Aeltere Installationen: Spielstand-Abgleich per scp beim Beitreten abschaltbar machen (sonst haengt er am Host)
+grep -q 'X4MP_NO_SYNC' "$RUN" || sed -i 's|if \[ "\$ROLE" = "client" \] \&\& \[ -n "\${X4MP_SAVE:-}" \]; then|if [ "$ROLE" = "client" ] \&\& [ -n "${X4MP_SAVE:-}" ] \&\& [ "${X4MP_NO_SYNC:-0}" != "1" ]; then|' "$RUN"
 
 wiederherstellen() {
     if [ -f "$LISTE" ]; then
