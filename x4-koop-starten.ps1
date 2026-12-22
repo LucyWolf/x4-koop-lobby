@@ -71,7 +71,7 @@ function Hide-Mods {
 
 function Set-MenuEnv($auto, $save, $hostip) {
     function Safe($s) { ($s -replace '[^A-Za-z0-9_.:\- ]', '') }
-    $zeile = 'local __ENV = { AUTO = "{0}", SAVE = "{1}", HOST_IP = "{2}", SERVER_IP = "" } -- ENVLINE (vom Startskript ersetzt)' -f (Safe $auto), (Safe $save), (Safe $hostip)
+    $zeile = 'local __ENV = { AUTO = "' + (Safe $auto) + '", SAVE = "' + (Safe $save) + '", HOST_IP = "' + (Safe $hostip) + '", SERVER_IP = "" } -- ENVLINE (vom Startskript ersetzt)'
     $lines = Get-Content $Menu -Encoding UTF8
     $n = 0
     $neu = foreach ($l in $lines) { if ($l -match '^local __ENV = .* -- ENVLINE') { $n++; $zeile } else { $l } }
