@@ -152,7 +152,8 @@ role = tk.StringVar(value="host"); mods = tk.BooleanVar(value=False)
 f = ttk.Frame(root, padding=14); f.pack(fill="both", expand=True)
 ttk.Label(f, text="Was moechtest du tun?", font=("", 11, "bold")).pack(anchor="w")
 for v, t in (("host", "Hosten - Spielstand waehlen, X4 startet als Host"),
-             ("join", "Beitreten - Code vom Host eingeben")):
+             ("join", "Beitreten - Code vom Host, gleichen Spielstand waehlen"),
+             ("play", "Normal spielen - ohne Koop")):
     ttk.Radiobutton(f, text=t, value=v, variable=role, command=lambda: umschalten()).pack(anchor="w", pady=2)
 opt = ttk.Frame(f); opt.pack(fill="x", pady=(10, 4))
 l_code = ttk.Label(opt, text="Code vom Host (XXXX-XXXX-XXXX):"); e_code = ttk.Entry(opt, width=28)
@@ -202,10 +203,6 @@ P
 }
 
 QUICK=""
-if [ "${1:-}" != "--auswahl" ]; then
-    # Standard: ganz normal starten (Titelbild, alles wie sonst). Hosten im Spiel: Esc > Koop > Koop-Spiel hosten.
-    QUICK=1; ROLLE=play; M=1
-fi
 if [ -z "$QUICK" ]; then
 
 FENSTER=""
@@ -345,4 +342,33 @@ else
     export X4MP_AUTO=menu X4MP_SAVE=koop_start X4MP_HOST_IP="$(eigene_adresse)"
     echo ">> Starte normal (Hosten im Spiel: Esc > Koop)"
 fi
-bash "$RUN"
+if [ "$ROLLE" != host ]; then
+    bash "$RUN"
+else
+    # Geht der Spieler ins Titelbild, laedt X4 die Erweiterungen neu und der Mod beginnt wegen
+    # X4MP_AUTO=host ein neues Spiel. Ein "init" nach "game loaded" im Protokoll verraet das: dann X4
+    # beenden und ohne Hosten im Titelbild neu starten.
+    bash "$RUN" &
+    RUNPID=$!
+    sleep 15
+    LOGF="$(ls -t "$GAME"/logs/x4mp_*.log 2>/dev/null | head -1)"
+    while kill -0 "$RUNPID" 2>/dev/null; do
+        sleep 3
+        [ -n "$LOGF" ] || continue
+        N="$(awk '/x4mp: game loaded/{g=1} g && /x4mp: init/{c++} END{print c+0}' "$LOGF" 2>/dev/null)"
+        if [ "${N:-0}" -ge 1 ]; then
+            echo ">> Titelbild erkannt - starte X4 neu im Titelbild (ohne Hosten)."
+            pkill -TERM -f '^\./X4 -nologo' || true
+            wait "$RUNPID" 2>/dev/null || true
+            for _ in $(seq 1 30); do pgrep -f '^\./X4 -nologo' >/dev/null || break; sleep 1; done
+            MSG="Titelbild: X4 startet neu, ohne zu hosten. Zum Hosten wieder X4 Koop starten."
+            if command -v kdialog >/dev/null 2>&1; then kdialog --title "X4 Koop" --passivepopup "$MSG" 30 &
+            elif command -v notify-send >/dev/null 2>&1; then notify-send "X4 Koop" "$MSG"; fi
+            unset X4MP_SAVE X4MP_SERVER_IP X4MP_HOST_IP X4MP_NO_SYNC
+            export X4MP_AUTO=menu
+            bash "$RUN"
+            exit 0
+        fi
+    done
+    wait "$RUNPID" 2>/dev/null || true
+fi
