@@ -44,6 +44,9 @@ jobs:
           foreach ($e in 'x4native','x4mp','x4mp_stream') { if (-not (Test-Path "$g\extensions\$e\content.xml")) { throw "fehlt: $e" } }
           if (-not (Select-String -Path "$g\extensions\x4mp\ui\x4mp_menu.lua" -Pattern "SPRACHEN-BEGIN" -Quiet)) { throw "Koop-Menue nicht eingebaut" }
           Write-Host "Installation ok"
+          if (-not (Test-Path "$env:LOCALAPPDATA\X4-Koop-Lobby\x4-koop-starten.ps1")) { throw "Starter fehlt" }
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\X4-Koop-Lobby\x4-koop-starten.ps1" -Selbsttest
+          if ($LASTEXITCODE -ne 0) { throw "Starter-Selbsttest fehlgeschlagen" }
           $u = Get-ChildItem "$env:LOCALAPPDATA\X4-Koop-Lobby\unins*.exe" | Select-Object -First 1
           Start-Process -FilePath $u.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
           if (Test-Path "$g\extensions\x4mp") { throw "Deinstallation hat x4mp nicht entfernt" }

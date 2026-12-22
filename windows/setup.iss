@@ -87,6 +87,11 @@ japanese.Installing=協力プレイ MOD をインストールしています ...
 Source: "..\ui\x4mp_menu.lua"; DestDir: "{app}\ui"; Flags: ignoreversion
 Source: "..\install-windows.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\uninstall-windows.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\x4-koop-starten.ps1"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autodesktop}\X4 Koop"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\x4-koop-starten.ps1"""; WorkingDir: "{app}"
+Name: "{autoprograms}\X4 Koop"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\x4-koop-starten.ps1"""; WorkingDir: "{app}"
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-windows.ps1"" -GameDir ""{code:GetGameDir}"" -Silent{code:UiSafeParam}"; StatusMsg: "{cm:Installing}"; Flags: runhidden waituntilterminated
