@@ -1,0 +1,52 @@
+name: Windows-Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+  release:
+    types: [published]
+
+jobs:
+  setup:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inno Setup installieren
+        run: choco install innosetup --no-progress -y
+
+      - name: Setup bauen
+        shell: pwsh
+        run: |
+          $v = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DAppVersion=$v" windows\setup.iss
+          Get-ChildItem dist
+
+      - name: Probelauf (leeres X4 vortaeuschen, still installieren und wieder entfernen)
+        shell: pwsh
+        run: |
+          $g = Join-Path $env:RUNNER_TEMP "X4 Foundations"
+          New-Item -ItemType Directory "$g\extensions" -Force | Out-Null
+          New-Item "$g\X4.exe" -ItemType File | Out-Null
+          $p = Start-Process -FilePath "dist\X4-Koop-Setup.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/GAMEDIR=`"$g`"","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -ErrorAction SilentlyContinue | Select-Object -Last 40; throw "Setup Exitcode $($p.ExitCode)" }
+          foreach ($e in 'x4native','x4mp','x4mp_stream') { if (-not (Test-Path "$g\extensions\$e\content.xml")) { throw "fehlt: $e" } }
+          if (-not (Select-String -Path "$g\extensions\x4mp\ui\x4mp_menu.lua" -Pattern "SPRACHEN-BEGIN" -Quiet)) { throw "Koop-Menue nicht eingebaut" }
+          Write-Host "Installation ok"
+          $u = Get-ChildItem "$env:LOCALAPPDATA\X4-Koop-Lobby\unins*.exe" | Select-Object -First 1
+          Start-Process -FilePath $u.FullName -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES" -Wait
+          if (Test-Path "$g\extensions\x4mp") { throw "Deinstallation hat x4mp nicht entfernt" }
+          Write-Host "Deinstallation ok"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: X4-Koop-Setup
+          path: dist/X4-Koop-Setup.exe
+
+      - name: An Release anhaengen
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" dist/X4-Koop-Setup.exe --clobber
