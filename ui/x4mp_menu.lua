@@ -639,13 +639,6 @@ local function install()
         end
     end
 
-    -- Seit v1.0.6 steht Koop nicht mehr im Spielmenue: Hosten und Beitreten
-    -- laufen ueber den Starter "X4 Koop" (der Mod liest den Spielstand nur beim Start).
-    if not K.SHOW_KOOP then
-        K.menu, K.cfg = menu, config
-        return true
-    end
-
     -- Ein Eintrag "Koop" vor der Trennlinie ueber "Einstellungen".
     local pos = #main_defs + 1
     for i, o in ipairs(main_defs) do
@@ -655,7 +648,9 @@ local function install()
             break
         end
     end
-    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop" })
+    -- Nur im laufenden Spiel (Esc-Menue), nicht im Titelbild: dort kann man nichts hosten/beitreten.
+    table.insert(main_defs, pos, { id = "x4mp_koop", name = function() return T("koop") end, submenu = "x4mp_koop",
+        display = function() return not menu.isStartmenu end })
 
     -- Wrap submenuHandler to intercept our custom submenu.
     local orig_handler = menu.submenuHandler
