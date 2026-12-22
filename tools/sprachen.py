@@ -29,7 +29,7 @@ S = {
  err_code="Ungültiger Code. Format: XXXX-XXXX-XXXX",
  err_mods="Die Mods sind nicht gleich. Vergleiche die Mod-Liste des Hosts mit deiner (unten) und lade dieselben Erweiterungen.",
  connecting="Verbinde mit %s ...",
- host_newgame="Hosten geht nur über den Starter „X4 Koop“ (dort den Spielstand wählen), nicht aus diesem Menü. Dafür X4 beenden und den Starter öffnen.",
+ host_newgame="Hosten geht nur über den Starter X4 Koop (dort den Spielstand wählen), nicht aus diesem Menü. Dafür X4 beenden und den Starter öffnen.",
  mods_h="Aktive Mods dieses Spiels (%d, Fingerabdruck %s)"),
 33: dict(  # Français
  koop="Coop", host_h="Héberger", host_btn="Héberger une partie coop",
