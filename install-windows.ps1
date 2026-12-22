@@ -21,7 +21,8 @@ Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $tmp | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Invoke-WebRequest "https://github.com/Neresco/X4Multiplayer_Mod/archive/refs/heads/main.zip" -OutFile "$tmp\mod.zip" -UseBasicParsing
-Expand-Archive "$tmp\mod.zip" -DestinationPath $tmp
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory("$tmp\mod.zip", $tmp)
 $src = Get-ChildItem $tmp -Directory | Where-Object { Test-Path "$($_.FullName)\x4mp_windows" } | Select-Object -First 1
 if (-not $src) { throw "Windows-Paket im Mod nicht gefunden / Windows package not found in mod." }
 New-Item -ItemType Directory "$GameDir\extensions" -Force | Out-Null
