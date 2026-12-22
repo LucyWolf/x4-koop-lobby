@@ -71,7 +71,7 @@ wiederherstellen() {
 
 if [ "${1:-}" = "--wiederherstellen" ]; then wiederherstellen; exit 0; fi
 
-if pgrep -af "[.]/X4 " >/dev/null 2>&1; then
+if pgrep -f '^(\./|/[^ ]*/)X4( |$)' >/dev/null 2>&1; then
     [ "$GUI" = kdialog ] && kdialog --title "X4 Koop" --error "X4 laeuft schon. Bitte erst beenden."
     [ "$GUI" = zenity ] && zenity --error --title="X4 Koop" --text="X4 laeuft schon. Bitte erst beenden."
     echo "X4 laeuft schon. Bitte erst beenden." >&2; exit 1
